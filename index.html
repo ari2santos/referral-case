@@ -144,6 +144,16 @@
   .h-title{position:absolute;left:24px;top:111px;width:327px;color:#fff;font-family:var(--display);font-weight:600;font-size:24px;line-height:1.2;text-align:center}
   .h-title .l2{display:flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap}
   .h-title .l2 img{width:94.512px;height:32px;display:block}
+  /* QR action (Figma 37:32737): camera pans right, person + title leave left, QR comes into focus */
+  .hero .person,.hero .h-title,.qrcard{transition:transform .7s cubic-bezier(.65,0,.35,1),filter .7s cubic-bezier(.65,0,.35,1),opacity .7s ease}
+  .hero.qr .person{transform:translateX(-115%);filter:blur(6px);opacity:0}
+  .hero.qr .h-title{transform:translateX(-140%);filter:blur(4px);opacity:0}
+  .qrcard{position:absolute;left:50%;top:119px;margin-left:-103.5px;background:#fff;border:.809px solid #e3e3e3;border-radius:12.938px;padding:9.703px;z-index:1;transform:translateX(130%);filter:blur(8px);opacity:0;pointer-events:none}
+  .hero.qr .qrcard{transform:none;filter:none;opacity:1;pointer-events:auto;transition-delay:.08s}
+  .qrcard .g{position:relative;width:185.977px;height:185.977px}
+  .qrcard .g img{position:absolute;display:block}
+  .codeblock .acts button.on{background:#f1f1f1}
+  @media (prefers-reduced-motion:reduce){.hero .person,.hero .h-title,.qrcard{transition:opacity .2s}}
   .codeblock{position:absolute;left:16px;bottom:16px;width:343px;background:#fff;border:1px solid #e3e3e3;border-radius:16px;z-index:2}
   .codeblock .in{background:#f8f8f8;border:1px solid #e3e3e3;border-radius:16px;padding:16px;display:flex;gap:12px;align-items:center;margin:-1px}
   .codeblock .c{flex:1;display:flex;flex-direction:column;gap:4px}
@@ -346,12 +356,13 @@
     <div class="hero">
       <img class="person" src="assets/fig/hero-2x.png" alt="">
       <div class="h-title"><p>Ready to share</p><div class="l2"><span>your love for</span><img src="assets/fig/joko-logo-h.svg" alt="Joko"><span>?</span></div></div>
+      <button class="qrcard" id="qrCard" onclick="toggleQR(false)" aria-label="QR code for UBBAKZ, tap to hide"><div class="g"><img src="assets/fig/qrb-0.svg" style="left:0px;top:0px;width:185.977px;height:185.977px" alt=""><img src="assets/fig/qrb-1.svg" style="left:4.04px;top:4.04px;width:177.891px;height:177.891px" alt=""><img src="assets/fig/qrb-2.svg" style="left:4.04px;top:4.04px;width:42.939px;height:42.939px" alt=""><img src="assets/fig/qrb-3.svg" style="left:16.31px;top:16.31px;width:18.402px;height:18.402px" alt=""><img src="assets/fig/qrb-4.svg" style="left:138.99px;top:4.04px;width:42.939px;height:42.939px" alt=""><img src="assets/fig/qrb-5.svg" style="left:151.26px;top:16.31px;width:18.402px;height:18.402px" alt=""><img src="assets/fig/qrb-6.svg" style="left:4.04px;top:138.99px;width:42.939px;height:42.939px" alt=""><img src="assets/fig/qrb-7.svg" style="left:16.31px;top:151.26px;width:18.402px;height:18.402px" alt=""></div></button>
       <div class="codeblock"><div class="in">
         <div class="c"><small>Share your code</small><b>UBBAKZ</b></div>
         <div class="acts">
           <button onclick="toast('Link copied')" aria-label="Copy"><img src="assets/fig/ic-copy.svg" alt=""></button>
           <button onclick="openSheet('shareSheet')" aria-label="Share"><img src="assets/fig/ic-share.svg" alt=""></button>
-          <button onclick="openSheet('qrSheet')" aria-label="QR code"><span class="qr-ic"><img src="assets/fig/qr-ul.svg" style="left:.53px;top:.53px;width:9px;height:9px" alt=""><img src="assets/fig/qr-ur.svg" style="right:.53px;top:.53px;width:9px;height:9px" alt=""><img src="assets/fig/qr-ll.svg" style="left:.53px;bottom:.53px;width:9px;height:9px" alt=""><img src="assets/fig/qr-lr.svg" style="right:.53px;bottom:.53px;width:9px;height:9px" alt=""></span></button>
+          <button id="qrBtn" onclick="toggleQR()" aria-label="Show QR code" aria-pressed="false"><span class="qr-ic"><img src="assets/fig/qr-ul.svg" style="left:.53px;top:.53px;width:9px;height:9px" alt=""><img src="assets/fig/qr-ur.svg" style="right:.53px;top:.53px;width:9px;height:9px" alt=""><img src="assets/fig/qr-ll.svg" style="left:.53px;bottom:.53px;width:9px;height:9px" alt=""><img src="assets/fig/qr-lr.svg" style="right:.53px;bottom:.53px;width:9px;height:9px" alt=""></span></button>
         </div>
       </div></div>
     </div>
@@ -417,7 +428,7 @@
       <button class="app" onclick="sent()"><span class="ic" style="background:#34c759">💬</span>Messages</button>
       <button class="app" onclick="sent()"><span class="ic" style="background:#25d366">✆</span>WhatsApp</button>
       <button class="app" onclick="sent()"><span class="ic" style="background:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)">◎</span>Instagram</button>
-      <button class="app" onclick="closeSheets();setTimeout(()=>openSheet('qrSheet'),350)"><span class="ic" style="background:#111"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/></svg></span>QR code</button>
+      <button class="app" onclick="closeSheets();setTimeout(()=>toggleQR(true),350)"><span class="ic" style="background:#111"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/></svg></span>QR code</button>
       <button class="app" onclick="closeSheets();toast('Link copied')"><span class="ic" style="background:#8e8e93">⧉</span>Copy</button>
     </div>
   </div>
@@ -586,8 +597,13 @@ function place(el, cls, z, instant){
   el.style.zIndex = z; el.inert = !!cls;
   if (instant){ void el.offsetWidth; el.style.transition=''; }
 }
+function toggleQR(on){
+  const h=document.querySelector('#share .hero'); on = on===undefined ? !h.classList.contains('qr') : on;
+  h.classList.toggle('qr',on); $('qrBtn').classList.toggle('on',on); $('qrBtn').setAttribute('aria-pressed',on);
+}
 function go(id){
   if (id===cur) return;
+  toggleQR(false);
   const from=$(cur), to=$(id), i=stack.indexOf(id), fwd = i<0;
   if (fwd) stack.push(id); else stack = stack.slice(0,i+1);
   SCREENS.forEach(s=>{ if(s!==id && s!==cur) place($(s),'off-right',0,true); });
