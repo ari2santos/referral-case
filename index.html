@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Joko Club">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff">
 <script>if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) document.documentElement.classList.add('standalone');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -239,10 +239,10 @@
   .lvl{background:#66e86b}
   .lvl-col{position:absolute;left:50%;top:calc(var(--hd) + (var(--ph,812px) - var(--hd) - var(--bb))/2);transform:translate(-50%,-50%);width:343px;display:flex;flex-direction:column;gap:24px;align-items:center}
   .lvl{--hd:103px;--bb:103px;--sh:clamp(150px, calc(var(--ph,812px) - var(--hd) - var(--bb) - 287px), 328px)}
-  .standalone .lvl{--hd:calc(env(safe-area-inset-top, 20px) + 116px)}
+  .standalone .lvl{--hd:calc(env(safe-area-inset-top, 0px) + 98px)}
   /* the header is (status bar + 30px) - 47px taller in the app: grow the hero and move its title down by that much */
-  .standalone .hero{height:calc(445px + env(safe-area-inset-top, 20px) + 13px)}
-  .standalone .h-title{top:calc(111px + env(safe-area-inset-top, 20px) + 13px)}
+  .standalone .hero{height:calc(445px + env(safe-area-inset-top, 0px) - 5px)}
+  .standalone .h-title{top:calc(111px + env(safe-area-inset-top, 0px) - 5px)}
   /* Figma: 375×328 image box; on screens shorter than the 812px frame it scales down so nothing runs under the button */
   .stage{position:relative;width:calc(var(--sh) * 375 / 328);height:var(--sh);flex:none;overflow:hidden}
   /* The plant is three layers cut from the Figma image: the pot shows first, the stem and leaves grow out of the
@@ -344,26 +344,20 @@
     body.ctl-open .panel{transform:none}
     body.ctl-open .ctl-scrim{opacity:1;pointer-events:auto}
   }
-  /* Added to the Home Screen: the status bar is transparent (black-translucent), so each screen's own colour runs
-     under it. The fake status bar and home indicator go; the band = the real status bar's height + 60px for the pill. */
-  .standalone .sb{height:calc(env(safe-area-inset-top, 20px) + 60px)}
+  /* Added to the Home Screen: the status bar is iOS's own solid bar, coloured from theme-color (status-bar-style
+     default; black-translucent made iOS 26 blur the top and leave an undrawn strip at the bottom). The page starts
+     under it, so the fake status bar goes and its band only holds the pill. */
+  .standalone .sb{height:calc(env(safe-area-inset-top, 0px) + 42px)}
   .standalone .sb > *{display:none}
-  /* 30px clear of the status bar: iOS 26 blurs content near the top edge, which smeared the pill at 12px */
-  .standalone .ctl{top:calc(env(safe-area-inset-top, 20px) + 30px);height:26px}
+  .standalone .ctl{top:calc(env(safe-area-inset-top, 0px) + 8px);height:26px}
   .standalone .hi::after{display:none}
-  #topband{display:none}
   .diagbtn{margin-top:14px;font-size:12px;color:#aaa;text-decoration:underline;background:none}
   #diag{position:fixed;left:8px;right:8px;top:45%;z-index:9999;pointer-events:none;background:rgba(0,0,0,.82);color:#fff;font:11px/1.35 ui-monospace,Menlo,monospace;padding:8px 10px;border-radius:10px;white-space:pre-wrap}
   .diagline{position:fixed;left:0;right:0;height:0;z-index:9998;pointer-events:none}
-  @media (max-width:500px){.standalone #topband{display:block;position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top, 0px);z-index:60;pointer-events:none}}
-  .clipb .hi{height:8px}
-  .clipb .lvl-btn{bottom:16px}
-  .clipb .lvl{--bb:60px}
 </style>
 </head>
 <body>
 
-<div id="topband"></div>
 <div class="phone" id="phone">
 
   <!-- ===== HOME ===== -->
@@ -679,7 +673,7 @@ function toggleDiag(){
       'screen: '+screen.width+'x'+screen.height+'  inner: '+innerWidth+'x'+innerHeight+'  client: '+document.documentElement.clientHeight,
       'vv: '+(vv?Math.round(vv.height)+' top '+Math.round(vv.offsetTop):'-')+'  svh '+pv('svh')+'  dvh '+pv('dvh')+'  lvh '+pv('lvh')+'  vh '+pv('vh'),
       'env top '+cs.paddingTop+'  bottom '+cs.paddingBottom,
-      'appVh '+appVh+'  --ph '+getComputedStyle(document.documentElement).getPropertyValue('--ph')+'  z '+getComputedStyle(document.documentElement).getPropertyValue('--z'),
+      '--ph '+getComputedStyle(document.documentElement).getPropertyValue('--ph')+'  z '+getComputedStyle(document.documentElement).getPropertyValue('--z'),
       'phone top '+Math.round(ph.top)+' bottom '+Math.round(ph.bottom)+'  screen('+cur+') bottom '+Math.round(sc.bottom)+' scrollH '+$(cur).clientHeight,
       'CTA bottom '+ab+'   red = innerHeight, blue = phone bottom, pink = CTA bottom'
     ].join('\n');
@@ -697,19 +691,7 @@ function setTheme(){
   // colour, and a gradient fell back to white there.
   document.documentElement.style.background = m ? b : '';
   document.body.style.background = m ? 'transparent' : '';
-  setBand();
 }
-// Home Screen app: iOS 26 blurs whatever scrolls under the status bar. A solid band in the colour of what is
-// underneath sits there instead, so the blur has nothing to smear.
-const BAND_UNTIL={share:'#share .hero', profile:'#profile .shape'};
-function setBand(){
-  const band=$('topband'); if(!band) return;
-  const top=TOP_COLOR[cur]||'#ffffff', el=BAND_UNTIL[cur] && document.querySelector(BAND_UNTIL[cur]);
-  const under = el && el.getBoundingClientRect().bottom <= band.getBoundingClientRect().height ? '#ffffff' : top;
-  band.style.background=under;
-}
-document.querySelectorAll('.screen').forEach(s=>s.addEventListener('scroll', ()=>{ if(s.id===cur) setBand(); }, {passive:true, capture:true}));
-let appVh=Infinity;
 function fitPhone(){
   const r=document.documentElement.style;
   if (!matchMedia('(max-width:500px)').matches){ ['--z','--ph'].forEach(v=>r.removeProperty(v)); openCtl(false); return; }
@@ -724,20 +706,8 @@ function fitPhone(){
   const hs=[innerHeight, document.documentElement.clientHeight, probe.getBoundingClientRect().height, sv.getBoundingClientRect().height];
   if (window.visualViewport) hs.push(visualViewport.height);
   const vw=document.documentElement.clientWidth, z=vw/375;
-  // Home Screen app (transparent status bar): the page covers the whole screen, but iOS reports the viewport
-  // short by the status bar height, which cut off the bottom CTA. Use the screen height there.
-  // iOS only (Safari or Chrome, both WebKit): Android's screen.height includes the system bars, so it would overflow there.
-  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-  const app=ios && document.documentElement.classList.contains('standalone') && screen.height>screen.width;
-  // In the Home Screen app iOS reports the viewport short by the status bar and does not draw fixed content
-  // past that edge, so sizing to screen.height cut the bottom CTAs off. Fit inside the reported height instead;
-  // the page background (same colour as the screen) fills the strip below.
+  const app=document.documentElement.classList.contains('standalone');
   let vh = Math.min(...hs.filter(h=>h>0));
-  // After the first scroll iOS starts reporting the full screen height, but still doesn't draw past the first
-  // edge, so the bottom CTAs dropped out of view again. In the app, never grow past the first height seen.
-  if (app){ appVh=Math.min(appVh, vh); vh=appVh; }
-  // That strip already covers the home indicator, so drop the extra bottom safe-area spacing there.
-  document.documentElement.classList.toggle('clipb', app && screen.height - vh > 30);
   // Chrome on iPhone (in the browser, not the Home Screen app) reports a stale viewport until the first scroll,
   // so its bottom toolbar covered the secondary CTA. Keep the phone clear of that toolbar.
   if (/CriOS/.test(navigator.userAgent) && !app) vh -= 56;
