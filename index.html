@@ -554,7 +554,7 @@ function render(animateIndex){
   const left=20-friends, more=`${left} more chance${left>1?'s':''}`;
   setChip(friends===0 ? 'Give 3€, Get 3€' : fmt(EARN(friends))+' € earned');
   if (friends===0){ $('cardTitle').textContent='Give 3€, Get 3€'; $('cardSub').textContent='+ 10% of their cash back for a year'; $('cardCta').textContent='Share the love'; }
-  else if (friends<20){ $('cardTitle').textContent=fmt(EARN(friends))+' € earned'; $('cardSub').innerHTML=`<b>${more} </b>to share the love`; $('cardCta').textContent='The more the merrier'; }
+  else if (friends<20){ $('cardTitle').textContent=fmt(EARN(friends))+' € earned'; $('cardSub').innerHTML=`<b>${left} more</b> chance${left>1?'s':''} to…`; $('cardCta').textContent='Share the love'; }
   else { $('cardTitle').textContent='49,89 € earned'; $('cardSub').innerHTML='And <b>Joko Level 2 unlocked </b>!'; $('cardCta').textContent='See what’s next'; }
   $('cardCta').onclick = ()=> go(friends>=20 ? 'lvl' : 'share');
   if (friends===0){ $('bulletTitle').textContent='Give 3€, Get 3€'; $('bulletSub').innerHTML='<b>+ 10%</b> of their cash back for a year'; }
