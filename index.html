@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Joko Club · referral prototype</title>
+<title>Welcome to the Joko Club</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -276,7 +276,7 @@
   .teaser li{list-style:none;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 
   /* ---------- Side panel ---------- */
-  .panel{width:330px;color:#eee}
+  .panel{width:330px;color:#eee;height:812px} /* same height as the phone, so the title lines up with its top */
   .panel h1{font-family:var(--display);font-weight:700;font-size:26px;color:#fff}
   .panel .sub{color:#aaa;font-size:14px;margin:6px 0 22px;line-height:1.45}
   .panel ol{list-style:none;display:flex;flex-direction:column;gap:8px}
@@ -289,6 +289,13 @@
   .panel li span{font-size:12.5px;color:#aaa;line-height:1.4}
   .panel .note{font-size:12px;color:#888;margin-top:18px;line-height:1.5}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+  /* Mobile: the 375px design is zoomed to the device width and fills the screen; the controls sit below it */
+  @media (max-width:500px){
+    html,body{height:auto}
+    body{display:block;padding:0;min-height:0}
+    .phone{zoom:var(--z,1);height:calc(100dvh / var(--z,1));border-radius:0;box-shadow:none}
+    .panel{width:auto;height:auto;padding:28px 20px 48px}
+  }
 </style>
 </head>
 <body>
@@ -468,7 +475,7 @@
 
 <!-- ===== Side panel ===== -->
 <aside class="panel">
-  <h1>Joko Club prototype</h1>
+  <h1>Welcome to the Joko Club</h1>
   <p class="sub">Tap through the phone. Switch the Home placement and the state here.</p>
   <p class="lbl">Home placement</p>
   <div class="placement" id="placement"><button data-p="badge">Badge</button><button data-p="bullet">Bullet</button><button data-p="card" class="on">Content card</button></div>
@@ -591,6 +598,8 @@ function place(el, cls, z, instant){
   el.style.zIndex = z; el.inert = !!cls;
   if (instant){ void el.offsetWidth; el.style.transition=''; }
 }
+function fitPhone(){ document.documentElement.style.setProperty('--z', matchMedia('(max-width:500px)').matches ? innerWidth/375 : 1); }
+addEventListener('resize', fitPhone); fitPhone();
 const NR='💔 Not part of the redesign';
 function nr(){ toast(NR); }
 document.addEventListener('click', e=>{ if (e.target.closest('#phone [data-nr]')) nr(); });
