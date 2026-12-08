@@ -230,7 +230,7 @@
   /* ---------- Level 2 (Figma 25:32352) ---------- */
   .lvl{background:#66e86b}
   .lvl-col{position:absolute;left:50%;top:calc(var(--hd) + (var(--ph,812px) - var(--hd) - 103px)/2);transform:translate(-50%,-50%);width:343px;display:flex;flex-direction:column;gap:24px;align-items:center}
-  .lvl{--hd:103px;--sh:clamp(160px, calc(var(--ph,812px) - var(--hd) - 367px), 328px)}
+  .lvl{--hd:103px;--sh:clamp(150px, calc(var(--ph,812px) - var(--hd) - 390px), 328px)}
   .standalone .lvl{--hd:calc(env(safe-area-inset-top, 20px) + 86px)}
   /* the header is (status bar + 30px) - 47px taller in the app: grow the hero and move its title down by that much */
   .standalone .hero{height:calc(445px + env(safe-area-inset-top, 20px) - 17px)}
@@ -628,7 +628,7 @@ function place(el, cls, z, instant){
   if (instant){ void el.offsetWidth; el.style.transition=''; }
 }
 const TOP_COLOR={home:'#ffffff', profile:'#000000', share:'#0e629b', lvl:'#66e86b'};
-function setTheme(){ document.querySelector('meta[name=theme-color]').setAttribute('content', TOP_COLOR[cur]||'#ffffff'); }
+function setTheme(){ const c=TOP_COLOR[cur]||'#ffffff'; document.querySelector('meta[name=theme-color]').setAttribute('content', c); const bg=matchMedia('(max-width:500px)').matches ? c : ''; document.documentElement.style.background=bg; document.body.style.background=bg; }
 function fitPhone(){
   const r=document.documentElement.style;
   if (!matchMedia('(max-width:500px)').matches){ ['--z','--ph'].forEach(v=>r.removeProperty(v)); openCtl(false); return; }
