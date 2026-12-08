@@ -637,7 +637,7 @@ function openCtl(on){ document.body.classList.toggle('ctl-open', on); }
 document.querySelector('.panel').addEventListener('click', e=>{ if (e.target.closest('.placement button') && document.body.classList.contains('ctl-open')) setTimeout(()=>openCtl(false), 350); });
 addEventListener('resize', fitPhone); if (window.visualViewport) visualViewport.addEventListener('resize', fitPhone);
 fitPhone(); document.fonts.ready.then(fitPhone);
-const NR='💔 Not part of the redesign';
+const NR='👀 Not part of the redesign';
 function nr(){ toast(NR); }
 document.addEventListener('click', e=>{ if (e.target.closest('#phone [data-nr]')) nr(); });
 function toggleQR(on){
@@ -673,7 +673,7 @@ function playLevel(){
 /* ---- overlays ---- */
 function openSheet(id){ closeSheets(true); $('scrim').classList.add('on'); $(id).classList.add('on'); if(id==='qrSheet') drawQR(); if(id==='shareSheet' && !jumping){ curStep=2; markStep(); } }
 function closeSheets(keepScrim){ document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on')); if(!keepScrim) $('scrim').classList.remove('on'); }
-let toastT; function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2000); }
+let toastT; function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),3000); }
 let pushT; function showPush(text){ $('pushText').textContent=text; $('push').classList.add('on'); clearTimeout(pushT); pushT=setTimeout(hidePush,3800); }
 function hidePush(){ $('push').classList.remove('on'); }
 
