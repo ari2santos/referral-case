@@ -346,6 +346,9 @@
   /* 12px clear of the status bar: iOS smears whatever touches it into a blur */
   .standalone .ctl{top:calc(env(safe-area-inset-top, 20px) + 12px);height:26px}
   .standalone .hi::after{display:none}
+  .clipb .hi{height:8px}
+  .clipb .lvl-btn{bottom:16px}
+  .clipb .lvl{--bb:60px}
 </style>
 </head>
 <body>
@@ -661,7 +664,12 @@ function fitPhone(){
   // iOS only (Safari or Chrome, both WebKit): Android's screen.height includes the system bars, so it would overflow there.
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
   const app=ios && document.documentElement.classList.contains('standalone') && screen.height>screen.width;
-  let vh = app ? Math.max(screen.height, ...hs) : Math.min(...hs.filter(h=>h>0));
+  // In the Home Screen app iOS reports the viewport short by the status bar and does not draw fixed content
+  // past that edge, so sizing to screen.height cut the bottom CTAs off. Fit inside the reported height instead;
+  // the page background (same colour as the screen) fills the strip below.
+  let vh = Math.min(...hs.filter(h=>h>0));
+  // That strip already covers the home indicator, so drop the extra bottom safe-area spacing there.
+  document.documentElement.classList.toggle('clipb', app && screen.height - vh > 30);
   // Chrome on iPhone (in the browser, not the Home Screen app) reports a stale viewport until the first scroll,
   // so its bottom toolbar covered the secondary CTA. Keep the phone clear of that toolbar.
   if (/CriOS/.test(navigator.userAgent) && !app) vh -= 56;
