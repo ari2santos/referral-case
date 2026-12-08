@@ -541,7 +541,7 @@ function render(animateIndex){
   $('primary').textContent = friends>=20 ? 'See Level 2' : prog ? 'Invite a friend' : 'Invite first friend';
   $('primary').onclick = friends>=20 ? ()=>go('lvl') : ()=>openSheet('shareSheet');
   $('secondary').textContent = prog ? 'My referrals' : 'Invite my contacts';
-  $('secondary').onclick = prog ? ()=>toast(friends+' friend'+(friends>1?'s':'')+' joined · status per friend') : nr;
+  $('secondary').onclick = nr;
   // home chip + card + bullet
   const left=20-friends, more=`${left} more chance${left>1?'s':''}`;
   setChip(friends===0 ? 'Give 3€, Get 3€' : fmt(EARN(friends))+' € earned');
