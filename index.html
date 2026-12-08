@@ -477,20 +477,11 @@
 <!-- ===== Side panel ===== -->
 <aside class="panel">
   <h1>Joko Club prototype</h1>
-  <p class="sub">Tap through the phone, or jump to a moment here. Each step shows one decision from the case.</p>
+  <p class="sub">Tap through the phone. Switch the Home placement and the state here.</p>
   <p class="lbl">Home placement</p>
   <div class="placement" id="placement"><button data-p="badge">Badge</button><button data-p="bullet">Bullet</button><button data-p="card" class="on">Content card</button></div>
   <p class="lbl">State</p>
   <div class="placement" id="stateSel"><button data-st="0" class="on">Default</button><button data-st="11">Progress</button><button data-st="20">Level 2</button></div>
-  <ol id="steps">
-    <li><button data-s="0"><span class="n">1</span><div><b>Home: the gift, where people already are</b><span>Two-sided value first, one button. Joko's logo among the friends marks it as Joko's own.</span></div></button></li>
-    <li><button data-s="7"><span class="n">P</span><div><b>Profile: one Joko Club row</b><span>Two rows merged into one. "Friends you invited" appears only once there are friends.</span></div></button></li>
-    <li><button data-s="1"><span class="n">2</span><div><b>Sharing page</b><span>Emotion, value, progress, how it works, then one line of terms. One main button.</span></div></button></li>
-    <li><button data-s="2"><span class="n">3</span><div><b>One-tap share</b><span>A personal, editable message with a link that applies the code. QR when you're together.</span></div></button></li>
-    <li><button data-s="3"><span class="n">4</span><div><b>A friend joins: a heart fills</b><span>Craft moment 1. The count, the € earned and the Home chip update together.</span></div></button></li>
-    <li><button data-s="5"><span class="n">5</span><div><b>The 20th friend: Level 2 grows</b><span>Craft moment 2. The cap becomes a door, not a greyed-out button.</span></div></button></li>
-  </ol>
-  <p class="note">Prototype only: the display font is a Wallop trial, and the cap of 20 comes from Joko's help center. Level 2's contents are a teaser.</p>
 </aside>
 
 <script>
@@ -615,6 +606,7 @@ function toggleQR(on){
   h.classList.toggle('qr',on); $('qrBtn').classList.toggle('on',on); $('qrBtn').setAttribute('aria-pressed',on);
 }
 function go(id){
+  if (id==='share' && friends>=20) id='lvl';
   if (id===cur) return;
   toggleQR(false);
   const from=$(cur), to=$(id), i=stack.indexOf(id), fwd = i<0;
@@ -627,7 +619,11 @@ function go(id){
   if (id==='lvl') playLevel(); else $('lvl').classList.remove('play');
   cur=id; autoStep();
 }
-function back(){ go(stack.length>1 ? stack[stack.length-2] : 'home'); }
+function back(){
+  // at Level 2 the Joko Club page is the teaser itself, so skip it when going back
+  const prev = stack.slice(0,-1).filter(x=> !(friends>=20 && x==='share'));
+  go(prev.length ? prev[prev.length-1] : 'home');
+}
 
 function playLevel(){
   const l=$('lvl'); l.classList.remove('play'); void l.offsetWidth; l.classList.add('play');
@@ -649,11 +645,11 @@ function sent(){
 
 function friendJoins(){
   if (friends>=20) return;
+  if (cur!=='share') go('share');
   const before = EARN(friends);
   friends++;
   const name = NAMES[(friends-1)%NAMES.length];
   showPush(`${name} joined with your link 💚 You both get 3 € once ${friends%2?'she':'he'} earns ${friends%2?'her':'his'} first 5 €.`);
-  if (cur!=='share') go('share');
   setTimeout(()=>{ render(friends-1); countUp(before, EARN(friends)); autoStep(); if (friends===20) reachCap(); }, 450);
 }
 
@@ -686,6 +682,7 @@ function setState(n){
   friends=n; render(); closeSheets(); hidePush();
   if (n>0) $('earned').textContent=fmt(EARN(n));
   if (cur==='lvl' && n<20) go('share');
+  if (cur==='share' && n>=20) go('lvl');
   autoStep();
 }
 document.querySelectorAll('#stateSel button').forEach(b=>b.onclick=()=>setState(+b.dataset.st));
