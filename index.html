@@ -643,7 +643,11 @@ function fitPhone(){
   // innerHeight, which pushed the bottom of the phone (the sticky CTAs) off screen.
   let probe=document.getElementById('vhProbe');
   if (!probe){ probe=document.createElement('div'); probe.id='vhProbe'; probe.style.cssText='position:fixed;top:0;bottom:0;left:0;width:0;visibility:hidden;pointer-events:none'; document.body.appendChild(probe); }
-  const hs=[innerHeight, document.documentElement.clientHeight, probe.getBoundingClientRect().height];
+  // 100svh = the height with the browser's toolbars shown. Chrome on iPhone can report the others as if its bottom
+  // toolbar weren't there, which put the secondary CTA under it.
+  let sv=document.getElementById('svhProbe');
+  if (!sv){ sv=document.createElement('div'); sv.id='svhProbe'; sv.style.cssText='position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none'; document.body.appendChild(sv); }
+  const hs=[innerHeight, document.documentElement.clientHeight, probe.getBoundingClientRect().height, sv.getBoundingClientRect().height];
   if (window.visualViewport) hs.push(visualViewport.height);
   const vw=document.documentElement.clientWidth, z=vw/375;
   // Home Screen app (transparent status bar): the page covers the whole screen, but iOS reports the viewport
