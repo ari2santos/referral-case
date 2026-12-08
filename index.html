@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joko Club · referral prototype</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  @font-face{font-family:'Wallop';src:url('assets/fonts/Wallop-TRIAL-Regular.woff2') format('woff2');font-weight:400;font-display:block}
+  @font-face{font-family:'Wallop';src:url('assets/fonts/Wallop-TRIAL-Medium.woff2') format('woff2');font-weight:500;font-display:block}
+  @font-face{font-family:'Wallop';src:url('assets/fonts/Wallop-TRIAL-SemiBold.woff2') format('woff2');font-weight:600;font-display:block}
+  @font-face{font-family:'Wallop';src:url('assets/fonts/Wallop-TRIAL-Bold.woff2') format('woff2');font-weight:700;font-display:block}
+  @font-face{font-family:'Wallop';src:url('assets/fonts/Wallop-TRIAL-Heavy.woff2') format('woff2');font-weight:800;font-display:block}
+  :root{
+    --green:#66E86B; --green-soft:#E3FBE4; --green-deep:#1f9e3a;
+    --ink:#0b0b0b; --grey:#747474; --line:#ececec; --bg-soft:#f5f5f5;
+    --blue-1:#1d6db0; --blue-2:#5c9bd3;
+    --display:'Wallop', 'Instrument Sans', system-ui, sans-serif;
+    --text:'Instrument Sans', system-ui, sans-serif;
+    --ease-out:cubic-bezier(.2,.8,.2,1);
+    --spring:cubic-bezier(.34,1.56,.64,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:#262626;font-family:var(--text);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:56px;padding:32px;min-height:100vh;flex-wrap:wrap}
+  button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
+
+  /* ---------- Phone ---------- */
+  .phone{width:375px;height:812px;border-radius:48px;background:#fff;position:relative;overflow:hidden;overflow:clip;box-shadow:0 0 0 10px #0d0d0d,0 30px 80px rgba(0,0,0,.5);flex:none}
+  .screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;transition:transform .45s var(--ease-out),opacity .45s var(--ease-out);background:#fff}
+  .screen::-webkit-scrollbar{display:none}
+  .screen.off-right{transform:translateX(100%)}
+  .screen.off-left{transform:translateX(-30%);opacity:.6}
+  .status{height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font-weight:600;font-size:16px;position:relative;z-index:2}
+  .status .icons{display:flex;gap:6px;align-items:center}
+  .light .status{color:#fff}
+
+  /* ---------- Home (Figma 23:9786 / 23:14512 / 20:7956) ---------- */
+  .mh.home{display:flex;flex-direction:column;gap:8px}
+  .home-row{display:flex;align-items:center;justify-content:space-between}
+  .home-row h1{font-family:var(--display);font-weight:700;font-size:32px;line-height:1.1;letter-spacing:-.64px}
+  .home-row .r{display:flex;gap:8px;align-items:center}
+  .chip{display:inline-flex;align-items:center;gap:4px;background:#d7ffe0;border-radius:200px;padding:4px 8px;font-size:16px;font-weight:500;line-height:1.2;white-space:nowrap;color:#000}
+  .chip img{width:16px;height:16px;display:block}
+  .chip.bf{background:#f8f8f8;cursor:default}
+  .chip .swap{display:inline-block;transition:transform .35s var(--ease-out),opacity .35s}
+  .chip.bump{animation:bump .6s var(--spring)}
+  @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+  .ib{width:44px;height:44px;border-radius:96px;display:grid;place-items:center;position:relative;flex:none}
+  .ib .i24{width:24px;height:24px}
+  .ib .i40{width:40px;height:40px}
+  .ib .warn{position:absolute;left:26px;top:-4px;width:24px;height:24px}
+  .search{height:44px;background:#f8f8f8;border-radius:8px;display:flex;align-items:center;gap:8px;padding:0 12px;color:#747474;font-size:16px;line-height:1.2}
+  .search img{width:16px;height:16px}
+  .hc{padding:8px 16px 32px;display:flex;flex-direction:column;gap:16px}
+  .cats{display:flex;gap:8px}
+  .cat{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px;font-weight:600;line-height:1.2}
+  .cat .c{width:64px;height:64px;border-radius:96px;background:#f8f8f8;display:grid;place-items:center}
+  .cat .c img{width:32px;height:32px}
+  .slider{height:382px;margin-right:-16px;overflow:hidden}
+  .slider img{width:359px;height:382px;display:block}
+  .promo{height:91px;position:relative}
+  .promo img{position:absolute;left:0;bottom:0;width:343px;height:115px}
+  .sec h2{font-family:var(--display);font-weight:700;font-size:24px;line-height:1.2;letter-spacing:-.48px;padding-top:8px;height:37px}
+  .sec .sl{margin-top:16px;margin-right:-16px;height:274px;overflow:hidden}
+  .sec .sl img{width:359px;height:274px;display:block}
+  .bullet{display:block;width:100%;padding-top:16px;text-align:center}
+  .bullet .bx{height:91px;border-radius:16px;position:relative;display:flex;align-items:center;justify-content:center;padding-left:90px;background:linear-gradient(54.98deg,#66e86b 6.82%,#364737 31.81%,#000 77.66%);color:#fff;transition:transform .15s}
+  .bullet:active .bx{transform:scale(.98)}
+  .bt{width:200px;display:flex;flex-direction:column;gap:4px;line-height:1.2}
+  .bt h4{font-family:var(--display);font-weight:700;font-size:24px;letter-spacing:-.48px}
+  .bt p{font-size:12px}
+  .bt p b{font-weight:700}
+  .refb{padding-top:16px}
+  .refb .bx{background:#000;border-radius:16px;padding:16px 24px 24px 90px;display:flex;justify-content:flex-end;position:relative;color:#fff;text-align:center}
+  .refb .col{display:flex;flex-direction:column;gap:16px;align-items:center}
+  .refb .cta{width:200px;height:44px;border-radius:96px;background:#66e86b;color:#000;font-size:16px;font-weight:500;line-height:1.2;transition:transform .15s}
+  .refb .cta:active{transform:scale(.97)}
+  .art{position:absolute;left:0;top:0;width:0;height:0}
+  .art > *{position:absolute;display:block}
+  .avf{border:1.05px solid #66e86b;padding:4.2px;border-radius:42px;width:58.8px;height:58.8px}
+  .avf img,.avs img{width:100%;height:100%;border-radius:50%;display:block}
+  .avs{border:1px solid #66e86b;padding:4px;border-radius:25.357px;width:38px;height:38px}
+  .art .coin,.art .plant{animation:coinIn .6s var(--spring) both}
+  @keyframes coinIn{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+  button.avatar{cursor:pointer}
+  [data-place]:not(.show){display:none}
+
+  /* ---------- Profile ---------- */
+  /* ---------- Profile (Figma 24:26126 / 24:27277 / 24:27841) ---------- */
+  .prof{background:#fff}
+  .prof .shape{position:absolute;left:0;top:-10px;width:375px;height:253.702px;z-index:0;pointer-events:none}
+  .prof .mh{z-index:4}
+  .pc{position:relative;z-index:1;display:flex;flex-direction:column;gap:16px;padding:8px 16px 16px}
+  .pill-ill{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .pill-ill .idc{width:130px;height:130px;object-fit:contain}
+  .pill-ill .txt{display:flex;flex-direction:column;gap:4px;align-items:center;width:343px;text-align:center}
+  .pill-ill h2{font-family:var(--display);font-weight:700;font-size:24px;line-height:1.2;letter-spacing:-.48px}
+  .pill-ill .since{font-size:14px;line-height:1.4}
+  .pill-ill .lvlrow{display:flex;align-items:center;justify-content:center;gap:8px;padding-top:6px;font-size:12px;line-height:1.2;color:#444;white-space:nowrap}
+  .pill-ill .lvlrow .pp{display:flex;align-items:center;gap:4px;background:#d7ffe0;border-radius:200px;padding:4px 8px;color:#000}
+  .pill-ill .lvlrow .pp img{width:12px;height:12px}
+  .pill-ill u{cursor:pointer}
+  .blk{background:#fff;border:1px solid #e3e3e3;border-radius:16px;padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px}
+  .blk.bare{padding:8px 16px;gap:0}
+  .blk h5{font-weight:700;font-size:16px;line-height:1.2}
+  .blk .rows{display:flex;flex-direction:column}
+  .li{display:flex;align-items:center;gap:8px;width:100%;height:56px;padding:16px 0;border-bottom:1px solid #e3e3e3;font-weight:500;font-size:16px;line-height:1.2;text-align:left;color:#000}
+  .li:last-child,.li:has(+ .li[style*="none"]){border-bottom:0}
+  .li > img{width:24px;height:24px;flex:none}
+  .li > span{flex:1;min-width:0}
+  .li .end{flex:none;display:flex;align-items:center;gap:8px}
+  .li .end img{width:24px;height:24px}
+  button.li:active{opacity:.6}
+  .ver{background:rgba(255,255,255,.6);border-radius:20px;padding:0 16px;height:56px;display:grid;place-items:center;font-weight:500;font-size:16px;color:#747474}
+  .prof .botbar{position:sticky;bottom:0;background:#fff;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:5}
+  .placement{display:flex;gap:6px;margin:0 0 14px}
+  .placement button{flex:1;background:#333;color:#ddd;border-radius:10px;padding:8px 6px;font-size:13px;font-weight:600}
+  .placement button.on{background:var(--green);color:#000}
+  .panel .lbl{font-size:12px;color:#999;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em}
+
+  /* ---------- Figma mobile header (status bar + nav) ---------- */
+  .mh{padding:4px 16px 8px;position:relative;z-index:4}
+  .mh.abs{position:absolute;left:0;right:0;top:0}
+  .sb{position:relative;height:47px}
+  .sb .t{position:absolute;left:calc(50% - 135.5px);top:15px;width:54px;transform:translateX(-50%);text-align:center;font:600 17px/22px -apple-system,'SF Pro Text',system-ui,sans-serif;letter-spacing:-.408px}
+  .sb .sig{position:absolute;left:calc(50% + 95.5px);top:20px;width:18px;height:12px;transform:translateX(-50%)}
+  .sb .wifi{position:absolute;left:calc(50% + 121px);top:20px;width:17px;height:11.834px;transform:translateX(-50%)}
+  .sb .bat{position:absolute;left:calc(50% + 150.2px);top:19px;width:27.401px;height:13px;transform:translateX(-50%)}
+  .mh.w .sb .t,.mh.w .navr{color:#fff}
+  .navr{display:flex;align-items:center;height:44px}
+  .navr .back,.navr .sp{width:44px;height:44px;display:grid;place-items:center;flex:none}
+  .navr .back img{width:24px;height:24px}
+  .navr .ttl{flex:1;text-align:center;font-weight:600;font-size:18px;line-height:1.2}
+  .hi{height:22px;position:relative}
+  .hi::after{content:'';position:absolute;left:32%;right:32%;bottom:9px;height:5px;border-radius:100px;background:#000}
+
+  /* ---------- Share page (Figma 25:31731 / 25:32130) ---------- */
+  .hero{background:linear-gradient(180deg,#0e629b,#649ac9);height:445px;position:relative;overflow:hidden}
+  .hero .person{position:absolute;left:0;bottom:0;width:331px;height:265px;object-fit:cover;object-position:bottom}
+  .h-title{position:absolute;left:24px;top:111px;width:327px;color:#fff;font-family:var(--display);font-weight:600;font-size:24px;line-height:1.2;text-align:center}
+  .h-title .l2{display:flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap}
+  .h-title .l2 img{width:94.512px;height:32px;display:block}
+  .codeblock{position:absolute;left:16px;bottom:16px;width:343px;background:#fff;border:1px solid #e3e3e3;border-radius:16px;z-index:2}
+  .codeblock .in{background:#f8f8f8;border:1px solid #e3e3e3;border-radius:16px;padding:16px;display:flex;gap:12px;align-items:center;margin:-1px}
+  .codeblock .c{flex:1;display:flex;flex-direction:column;gap:4px}
+  .codeblock small{font-size:12px;line-height:1.2;color:#747474}
+  .codeblock b{font-family:var(--display);font-weight:700;font-size:24px;line-height:1.2;letter-spacing:-.48px}
+  .codeblock .acts{display:flex}
+  .codeblock .acts button{width:44px;height:44px;border-radius:96px;display:grid;place-items:center;transition:background .2s}
+  .codeblock .acts button:hover{background:#ececec}
+  .codeblock .acts img{width:24px;height:24px;display:block}
+  .qr-ic{position:relative;width:24px;height:24px}
+  .qr-ic img{position:absolute}
+  .value{position:relative;height:64px;margin:32px 16px 0;text-align:center}
+  .value .layer{position:absolute;inset:0;display:flex;flex-direction:column;gap:4px;transition:opacity .4s,transform .4s var(--ease-out)}
+  .value h3{font-family:var(--display);font-weight:700;font-size:32px;line-height:1.2;letter-spacing:-.64px}
+  .value p{font-size:18px;font-weight:600;line-height:1.2}
+  .value .hidden{opacity:0;transform:translateY(10px)}
+  .page{display:flex;flex-direction:column;gap:16px;margin:24px 16px 0}
+  .chal .img{height:176px;border:1px solid #e3e3e3;border-radius:16px 16px 0 0;background:linear-gradient(180deg,#12659d,#5892c2);position:relative;overflow:hidden}
+  .chal .img img{position:absolute;left:-.07%;top:0;width:100.15%;height:130.11%}
+  .chal .body{border:1px solid #e3e3e3;border-top:0;border-radius:0 0 16px 16px;padding:16px;display:flex;flex-direction:column;gap:16px}
+  .chal .top{display:flex;flex-direction:column;gap:8px}
+  .row{display:flex;align-items:center;justify-content:space-between}
+  .pill{display:inline-flex;align-items:center;gap:4px;background:#d7ffe0;border-radius:200px;padding:4px 8px;font-size:16px;font-weight:500;line-height:1.2}
+  .pill img{width:16px;height:16px;display:block}
+  .count{font-weight:700;font-size:16px;line-height:1.2;font-variant-numeric:tabular-nums}
+  .muted{color:#444;font-size:14px;line-height:1.4}
+  .hearts{display:grid;grid-template-columns:repeat(10,24px);justify-content:space-between;row-gap:8px;transition:height .5s var(--ease-out),opacity .4s}
+  .hearts.off{display:none}
+  .h{width:24px;height:24px;border-radius:52px;background:#f1f1f1;display:grid;place-items:center;position:relative}
+  .h img{width:13.091px;height:13.091px;grid-area:1/1}
+  .h .on{opacity:0;transition:opacity .2s}
+  .h.on{background:#d7ffe0}
+  .h.on .on{opacity:1}
+  .h.on .off{opacity:0}
+  .h.pop{animation:pop .7s var(--spring)}
+  @keyframes pop{0%{transform:scale(.6)}50%{transform:scale(1.45)}100%{transform:scale(1)}}
+  .burst{position:absolute;inset:0;pointer-events:none}
+  .burst i{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:var(--green);animation:fly .7s var(--ease-out) forwards}
+  @keyframes fly{from{transform:translate(-50%,-50%) scale(1);opacity:1}to{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) scale(.3);opacity:0}}
+  .h.pulse{animation:pulse 1s ease-in-out infinite}
+  @keyframes pulse{50%{transform:scale(1.18)}}
+  .obtn{height:44px;width:100%;border:1px solid #000;border-radius:96px;font-size:16px;font-weight:500;line-height:1.2;transition:transform .15s}
+  .obtn:active{transform:scale(.97)}
+  .how{border:1px solid #e3e3e3;border-radius:16px;padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px}
+  .how h4{font-size:16px;font-weight:700;line-height:1.2}
+  .step{display:flex;gap:8px;align-items:center;padding:16px 0}
+  .step + .step{border-top:1px solid #e3e3e3}
+  .step:last-child{align-items:flex-start}
+  .step .lead{width:48px;height:48px;display:grid;place-items:center;flex:none}
+  .step .lead img{width:24px;height:24px}
+  .step b{display:block;font-weight:500;font-size:16px;line-height:1.2}
+  .step span{display:block;color:#747474;font-size:14px;line-height:1.4;margin-top:4px}
+  .terms{text-align:center;padding:0 16px 16px;font-size:12px;line-height:1.2;color:#747474}
+  .terms b{display:block;color:#000;font-size:14px;font-weight:600;margin-bottom:4px}
+  .terms a{color:#747474}
+  .actions{position:sticky;bottom:0;background:#fff;backdrop-filter:blur(4px);z-index:3;text-align:center}
+  .actions .sticky{display:flex;flex-direction:column;gap:8px;align-items:center;padding:8px 16px}
+  .btn{width:100%;height:44px;border-radius:96px;background:#000;color:#fff;font-size:16px;font-weight:500;line-height:1.2;transition:transform .15s}
+  .btn:active{transform:scale(.97)}
+  .link{height:44px;text-decoration:underline;font-weight:500;font-size:16px;line-height:1.2}
+
+  /* ---------- Level 2 (Figma 25:32352) ---------- */
+  .lvl{background:#66e86b}
+  .lvl-col{position:absolute;left:50%;top:calc(50% + .5px);transform:translate(-50%,-50%);width:343px;display:flex;flex-direction:column;gap:24px;align-items:center}
+  .stage{position:relative;width:375px;height:328px;flex:none;overflow:hidden}
+  .stage img{position:absolute;left:0;top:-7.64%;width:100%;height:114.33%;transform:scale(.2);transform-origin:50% 80%;opacity:0}
+  .lvl.play .stage img{animation:grow 1.3s .15s var(--spring) forwards}
+  @keyframes grow{0%{transform:scale(.2);opacity:0}30%{opacity:1}100%{transform:scale(1);opacity:1}}
+  .pill.l2{height:36px;padding:4px 16px 4px 0;gap:0;opacity:0}
+  .pill.l2 .bolts{display:flex;gap:3px;align-items:center;padding:0 10px;height:36px}
+  .lvl-t{display:flex;flex-direction:column;gap:12px;text-align:center;width:100%;line-height:1.2}
+  .lvl-t p{opacity:0}
+  .lvl-t .a{font-family:var(--display);font-weight:700;font-size:24px;letter-spacing:-.48px}
+  .lvl-t .b{font-family:var(--display);font-weight:700;font-size:40px;letter-spacing:-.8px}
+  .lvl-t .c{font-weight:600;font-size:18px}
+  .lvl.play .pill.l2{animation:rise .5s 1.1s var(--ease-out) forwards}
+  .lvl.play .lvl-t .a{animation:rise .5s 1.2s var(--ease-out) forwards}
+  .lvl.play .lvl-t .b{animation:rise .5s 1.3s var(--ease-out) forwards}
+  .lvl.play .lvl-t .c{animation:rise .5s 1.4s var(--ease-out) forwards}
+  .lvl-btn{position:absolute;left:16px;width:343px;bottom:59px;opacity:0}
+  .lvl.play .lvl-btn{animation:rise .5s 1.6s var(--ease-out) forwards}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .confetti i{position:absolute;top:-30px;font-style:normal;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(900px) rotate(var(--r))}}
+
+  /* ---------- Overlays ---------- */
+  .scrim{position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:#f2f2f7;border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .45s var(--ease-out);z-index:21;padding:10px 16px 34px}
+  .sheet.on{transform:none}
+  .grab{width:38px;height:5px;border-radius:3px;background:#c7c7cc;margin:0 auto 14px}
+  .msg{background:#fff;border-radius:14px;padding:14px;display:flex;gap:12px;align-items:flex-start}
+  .msg .thumb{width:54px;height:54px;border-radius:12px;background:var(--green);flex:none;display:grid;place-items:center}
+  .msg p{font-size:14px;line-height:1.4}
+  .msg small{display:block;color:var(--grey);font-size:12px;margin-top:4px}
+  .edit{font-size:12px;color:var(--blue-1);font-weight:600;margin:8px 4px 0;display:block}
+  .apps{display:flex;justify-content:space-between;margin-top:18px}
+  .app{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;width:62px;transition:transform .15s}
+  .app:active{transform:scale(.92)}
+  .app .ic{width:58px;height:58px;border-radius:15px;display:grid;place-items:center;color:#fff;font-weight:700}
+  .qr-wrap{background:#fff;border-radius:18px;padding:22px;text-align:center}
+  .qr-wrap h4{font-family:var(--display);font-weight:700;font-size:22px}
+  .qr-wrap p{color:var(--grey);font-size:14px;margin:4px 0 16px}
+  canvas#qr{width:220px;height:220px;image-rendering:pixelated}
+  .qr-box{position:relative;display:inline-block}
+  .qr-box .logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:4px solid #fff}
+  .toast{position:absolute;left:50%;bottom:110px;transform:translate(-50%,20px);background:#111;color:#fff;border-radius:999px;padding:12px 18px;font-size:14px;font-weight:500;opacity:0;transition:all .35s var(--ease-out);z-index:30;white-space:nowrap}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .push{position:absolute;left:8px;right:8px;top:8px;background:rgba(245,245,245,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:22px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;transform:translateY(-130%);transition:transform .5s var(--spring);z-index:40;cursor:pointer;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+  .push.on{transform:none}
+  .push .ic{width:38px;height:38px;border-radius:10px;overflow:hidden;flex:none}
+  .push b{font-size:14px}
+  .push p{font-size:14px;line-height:1.3}
+  .push small{margin-left:auto;color:#888;font-size:12px}
+  .teaser{background:#fff;border-radius:18px;padding:22px}
+  .teaser h4{font-family:var(--display);font-weight:700;font-size:22px;margin:10px 0 6px}
+  .teaser li{list-style:none;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+
+  /* ---------- Side panel ---------- */
+  .panel{width:330px;color:#eee}
+  .panel h1{font-family:var(--display);font-weight:700;font-size:26px;color:#fff}
+  .panel .sub{color:#aaa;font-size:14px;margin:6px 0 22px;line-height:1.45}
+  .panel ol{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .panel li button{width:100%;text-align:left;background:#333;border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;color:#eee;transition:background .2s}
+  .panel li button:hover{background:#3d3d3d}
+  .panel li button.cur{background:#1f3d24;box-shadow:inset 0 0 0 1px var(--green)}
+  .panel .n{width:22px;height:22px;border-radius:50%;background:#555;font-size:12px;font-weight:700;display:grid;place-items:center;flex:none;margin-top:1px}
+  .panel .cur .n{background:var(--green);color:#000}
+  .panel li b{display:block;font-size:14px}
+  .panel li span{font-size:12.5px;color:#aaa;line-height:1.4}
+  .panel .note{font-size:12px;color:#888;margin-top:18px;line-height:1.5}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div class="phone" id="phone">
+
+  <!-- ===== HOME ===== -->
+  <section class="screen" id="home">
+    <div class="mh home">
+      <div><div class="sb"><span class="t">9:41</span><img class="sig" src="assets/fig/sb-signal-b.svg" alt=""><img class="wifi" src="assets/fig/sb-wifi-b.svg" alt=""><img class="bat" src="assets/fig/sb-battery-b.svg" alt=""></div>
+        <div class="home-row"><h1>Home</h1>
+          <div class="r">
+            <button class="chip" id="homeChip" onclick="go(friends>=20?'lvl':'share')" aria-label="Joko Club"><img src="assets/fig/ic-gift16.svg" alt=""><span class="swap" id="chipText">Give 3€, Get 3€</span></button>
+            <span class="chip bf" id="bfChip"><img src="assets/fig/ic-bf16.svg" alt="">Black Friday</span>
+            <span class="ib"><img class="i24" src="assets/fig/ic-bell.svg" alt=""></span>
+            <button class="ib avatar" onclick="go('profile')" aria-label="Profile"><img class="i40" src="assets/fig/ic-avatar.svg" alt=""><img class="warn" src="assets/fig/ic-warning.svg" alt=""></button>
+          </div>
+        </div>
+      </div>
+      <div class="search"><img src="assets/fig/ic-search.svg" alt="">Search an offer, a brand...</div>
+    </div>
+    <div class="hc">
+      <div class="cats">
+        <div class="cat"><span class="c"><img src="assets/fig/ic-online.svg" alt=""></span>Online</div>
+        <div class="cat"><span class="c"><img src="assets/fig/ic-cardlinked.svg" alt=""></span>Card-linked</div>
+        <div class="cat"><span class="c"><img src="assets/fig/ic-giftcards.svg" alt=""></span>Gift cards</div>
+      </div>
+      <div class="refb" data-place="card"><div class="bx">
+        <div class="art" id="cardArt"></div>
+        <div class="col"><div class="bt"><h4 id="cardTitle">Give 3€, Get 3€</h4><p id="cardSub">+ 10% of their cash back for a year</p></div>
+        <button class="cta" id="cardCta">Share the love</button></div>
+      </div></div>
+      <div class="slider" data-place="badge bullet"><img src="assets/fig/slider-sfr.png" alt="Red by SFR: up to 30% off plus 8.3% cash back"></div>
+      <div class="promo" data-place="badge"><img src="assets/fig/promo-bullet.png" alt="30% off + 60 € cash back"></div>
+      <button class="bullet" data-place="bullet" id="bullet" onclick="go(friends>=20?'lvl':'share')" aria-label="Joko Club"><div class="bx">
+        <div class="art" id="bulletArt"></div>
+        <div class="bt"><h4 id="bulletTitle">Give 3€, Get 3€</h4><p id="bulletSub"><b>+ 10%</b> of their cash back for a year</p></div>
+      </div></button>
+      <div class="sec"><h2>Boosted</h2><div class="sl"><img src="assets/boosted.png" alt="Boosted offers: H&amp;M 10% cash back"></div></div>
+    </div>
+  </section>
+
+  <!-- ===== PROFILE ===== -->
+  <section class="screen prof off-right" id="profile" inert>
+    <img class="shape" src="assets/fig/prof-shape.svg" alt="">
+    <div class="mh w"><div class="sb"><span class="t">9:41</span><img class="sig" src="assets/fig/sb-signal-w.svg" alt=""><img class="wifi" src="assets/fig/sb-wifi-w.svg" alt=""><img class="bat" src="assets/fig/sb-battery-w.svg" alt=""></div><div class="navr"><button class="back" onclick="back()" aria-label="Back"><img src="assets/fig/ic-back-w.svg" alt=""></button><span class="ttl">Profile</span><span class="sp"></span></div></div>
+    <div class="pc">
+      <div class="pill-ill">
+        <img class="idc" src="assets/fig/id-card.png" alt="">
+        <div class="txt"><h2>Fabien Levrey</h2><p class="since">Member since 2012</p>
+          <div class="lvlrow"><span class="pp"><img src="assets/fig/ic-bolt12.svg" alt=""><span id="profPill">Joko Level 1</span></span><span id="profLine"></span></div></div>
+      </div>
+      <div class="blk"><h5>Finance</h5><div class="rows"><div class="li"><img src="assets/fig/pi-earn.svg" alt=""><span>Earnings history</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div><div class="li"><img src="assets/fig/pi-bank.svg" alt=""><span>Manager bank connections</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div><div class="li"><img src="assets/fig/pi-budget.svg" alt=""><span>Budget analysis</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div><div class="li"><img src="assets/fig/pi-pay.svg" alt=""><span>Payment methods</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div></div></div>
+      <div class="blk"><h5>Joko Club</h5><div class="rows"><button class="li" onclick="go(friends>=20?'lvl':'share')"><img src="assets/fig/pi-share.svg" alt=""><span>Share the love</span><span class="end"><img id="profAlert" src="assets/fig/pi-warn.svg" alt=""><img id="profHeart" src="assets/fig/pi-heart.svg" alt=""><img src="assets/fig/ic-chev.svg" alt=""></span></button><button class="li" id="profFriends" onclick="go('share')"><img src="assets/fig/pi-friends.svg" alt=""><span>Friends you invited</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></button></div></div>
+      <div class="blk"><h5>General settings</h5><div class="rows"><div class="li"><img src="assets/fig/pi-user.svg" alt=""><span>User information</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div><div class="li"><img src="assets/fig/pi-account.svg" alt=""><span>Account</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div></div></div>
+      <div class="blk"><h5>Assistance</h5><div class="rows"><div class="li"><img src="assets/fig/pi-help.svg" alt=""><span>Get help</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div></div></div>
+      <div class="blk"><h5>Legal</h5><div class="rows"><div class="li"><img src="assets/fig/pi-terms.svg" alt=""><span>Terms of Service</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div><div class="li"><img src="assets/fig/pi-privacy.svg" alt=""><span>Privacy Policy</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div></div></div>
+      <div class="blk bare"><div class="rows"><div class="li"><img src="assets/fig/pi-dev.svg" alt=""><span>Developer settings</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div></div></div>
+      <div class="blk bare"><div class="rows"><div class="li"><img src="assets/fig/pi-logout.svg" alt=""><span>Logout</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div></div></div>
+      <div class="ver">Version</div>
+    </div>
+    <div class="botbar"><div class="hi"></div></div>
+  </section>
+
+  <!-- ===== SHARE PAGE ===== -->
+  <section class="screen off-right" id="share" inert>
+    <div class="hero">
+      <img class="person" src="assets/fig/hero.png" alt="">
+      <div class="h-title"><p>Ready to share</p><div class="l2"><span>your love for</span><img src="assets/fig/joko-logo-h.svg" alt="Joko"><span>?</span></div></div>
+      <div class="codeblock"><div class="in">
+        <div class="c"><small>Share your code</small><b>UBBAKZ</b></div>
+        <div class="acts">
+          <button onclick="toast('Link copied')" aria-label="Copy"><img src="assets/fig/ic-copy.svg" alt=""></button>
+          <button onclick="openSheet('shareSheet')" aria-label="Share"><img src="assets/fig/ic-share.svg" alt=""></button>
+          <button onclick="openSheet('qrSheet')" aria-label="QR code"><span class="qr-ic"><img src="assets/fig/qr-ul.svg" style="left:.53px;top:.53px;width:9px;height:9px" alt=""><img src="assets/fig/qr-ur.svg" style="right:.53px;top:.53px;width:9px;height:9px" alt=""><img src="assets/fig/qr-ll.svg" style="left:.53px;bottom:.53px;width:9px;height:9px" alt=""><img src="assets/fig/qr-lr.svg" style="right:.53px;bottom:.53px;width:9px;height:9px" alt=""></span></button>
+        </div>
+      </div></div>
+    </div>
+    <div class="mh w abs"><div class="sb"><span class="t">9:41</span><img class="sig" src="assets/fig/sb-signal-w.svg" alt=""><img class="wifi" src="assets/fig/sb-wifi-w.svg" alt=""><img class="bat" src="assets/fig/sb-battery-w.svg" alt=""></div><div class="navr"><button class="back" onclick="back()" aria-label="Back"><img src="assets/fig/ic-back-w.svg" alt=""></button><span class="ttl">Joko Club</span><span class="sp"></span></div></div>
+    <div class="value">
+      <div class="layer" id="valDefault"><h3>Give 3€, Get 3€</h3><p>+ 10% of their cash back for a year</p></div>
+      <div class="layer hidden" id="valProgress"><h3><span id="earned">0,00</span> € earned !</h3><p id="chancesLine"><span id="chances">19</span> more chances to share the love</p></div>
+    </div>
+    <div class="page">
+      <div class="chal">
+        <div class="img"><img src="assets/fig/group.png" alt="A group of friends"></div>
+        <div class="body">
+          <div class="top">
+            <div class="row"><span class="pill"><img src="assets/fig/ic-bolt16.svg" alt="">Joko Level 1</span><span class="count"><span id="count">0</span>/20 friends</span></div>
+            <p class="muted">Every friend fills a heart. Level 2 is waiting at 20.</p>
+          </div>
+          <div class="hearts off" id="hearts"></div>
+          <button class="obtn" id="cardBtn">Invite first friend</button>
+        </div>
+      </div>
+      <div class="how">
+        <h4>How it works</h4>
+        <div>
+          <div class="step"><span class="lead"><img src="assets/fig/ic-link.svg" alt=""></span><div><b>Your friend joins Joko</b><span>With your code, link or QR</span></div></div>
+          <div class="step"><span class="lead"><img src="assets/fig/ic-bank.svg" alt=""></span><div><b>They connect a bank account</b><span>And earn their first 5 €</span></div></div>
+          <div class="step"><span class="lead"><img src="assets/fig/ic-gift.svg" alt=""></span><div><b>You both get 3 €</b><span>And then you get 10% of their cash back for a year.</span></div></div>
+        </div>
+      </div>
+      <div class="terms"><b>Specific terms</b>Your friend needs to connect an eligible bank and earn 5 € of cashback within 90 days. <a href="#" onclick="return false">Read more</a></div>
+    </div>
+    <div class="actions">
+      <div class="sticky">
+        <button class="btn" id="primary">Invite first friend</button>
+        <button class="link" id="secondary">Invite my contacts</button>
+      </div>
+      <div class="hi"></div>
+    </div>
+  </section>
+
+  <!-- ===== LEVEL 2 ===== -->
+  <section class="screen lvl off-right" id="lvl" inert>
+    <div class="mh  "><div class="sb"><span class="t">9:41</span><img class="sig" src="assets/fig/sb-signal-b.svg" alt=""><img class="wifi" src="assets/fig/sb-wifi-b.svg" alt=""><img class="bat" src="assets/fig/sb-battery-b.svg" alt=""></div><div class="navr"><button class="back" onclick="back()" aria-label="Back"><img src="assets/fig/ic-back-b.svg" alt=""></button><span class="ttl">Joko Club</span><span class="sp"></span></div></div>
+    <div class="confetti" id="confetti"></div>
+    <div class="lvl-col">
+      <div class="stage"><img src="assets/fig/plant-lvl2.png" alt="A plant growing from a pot, holding a euro coin"></div>
+      <span class="pill l2"><span class="bolts"></span>Joko Level 2</span>
+      <div class="lvl-t"><p class="a">Fabien, you’ve earned</p><p class="b">49,89 €</p><p class="c">and unlocked Joko Level 2 !</p></div>
+    </div>
+    <button class="btn lvl-btn" onclick="openSheet('teaserSheet')">See what’s next</button>
+  </section>
+
+  <!-- ===== OVERLAYS ===== -->
+  <div class="scrim" id="scrim" onclick="closeSheets()"></div>
+
+  <div class="sheet" id="shareSheet" role="dialog" aria-label="Share">
+    <div class="grab"></div>
+    <div class="msg">
+      <div class="thumb" id="msgLogo"></div>
+      <div><p>Hey! I use Joko to get cash back on my shopping. Join with my link and we both get 3 € 💚</p><small>joko.com/r/UBBAKZ · your code is applied for them</small></div>
+    </div>
+    <button class="edit" onclick="toast('You can edit the message')">Edit message</button>
+    <div class="apps">
+      <button class="app" onclick="sent()"><span class="ic" style="background:#34c759">💬</span>Messages</button>
+      <button class="app" onclick="sent()"><span class="ic" style="background:#25d366">✆</span>WhatsApp</button>
+      <button class="app" onclick="sent()"><span class="ic" style="background:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)">◎</span>Instagram</button>
+      <button class="app" onclick="closeSheets();setTimeout(()=>openSheet('qrSheet'),350)"><span class="ic" style="background:#111"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/></svg></span>QR code</button>
+      <button class="app" onclick="closeSheets();toast('Link copied')"><span class="ic" style="background:#8e8e93">⧉</span>Copy</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="qrSheet" role="dialog" aria-label="QR code">
+    <div class="grab"></div>
+    <div class="qr-wrap">
+      <h4>Next to them?</h4>
+      <p>Let them scan. Your code is applied for them.</p>
+      <div class="qr-box"><canvas id="qr" width="29" height="29"></canvas><span class="logo" id="qrLogo"></span></div>
+      <p style="margin:14px 0 0">UBBAKZ</p>
+    </div>
+    <button class="btn" style="margin-top:14px" onclick="closeSheets();setTimeout(()=>friendJoins(),900)">Done</button>
+  </div>
+
+  <div class="sheet" id="teaserSheet" role="dialog" aria-label="What's next">
+    <div class="grab"></div>
+    <div class="teaser">
+      <span class="pill"><span class="bolts"></span>Joko Level 2</span>
+      <h4>You've outgrown the cap</h4>
+      <ul>
+        <li>Keep sharing beyond 20 friends</li>
+        <li>What else Level 2 holds is Joko's to fill in</li>
+      </ul>
+    </div>
+    <button class="btn" style="margin-top:14px" onclick="closeSheets();toast('Application sent')">Join Level 2</button>
+  </div>
+
+  <div class="push" id="push" onclick="hidePush();if(cur!=='share')go('share');">
+    <div class="ic" id="pushLogo"></div>
+    <div><div style="display:flex"><b>Joko</b><small>now</small></div><p id="pushText">Léa joined with your link 💚 You both get 3 € once she earns her first 5 €.</p></div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<!-- ===== Side panel ===== -->
+<aside class="panel">
+  <h1>Joko Club prototype</h1>
+  <p class="sub">Tap through the phone, or jump to a moment here. Each step shows one decision from the case.</p>
+  <p class="lbl">Home placement</p>
+  <div class="placement" id="placement"><button data-p="badge">Badge</button><button data-p="bullet">Bullet</button><button data-p="card" class="on">Content card</button></div>
+  <ol id="steps">
+    <li><button data-s="0"><span class="n">1</span><div><b>Home: the gift, where people already are</b><span>Two-sided value first, one button. Joko's logo among the friends marks it as Joko's own.</span></div></button></li>
+    <li><button data-s="7"><span class="n">P</span><div><b>Profile: one Joko Club row</b><span>Two rows merged into one. "Friends you invited" appears only once there are friends.</span></div></button></li>
+    <li><button data-s="1"><span class="n">2</span><div><b>Sharing page</b><span>Emotion, value, progress, how it works, then one line of terms. One main button.</span></div></button></li>
+    <li><button data-s="2"><span class="n">3</span><div><b>One-tap share</b><span>A personal, editable message with a link that applies the code. QR when you're together.</span></div></button></li>
+    <li><button data-s="3"><span class="n">4</span><div><b>A friend joins: a heart fills</b><span>Craft moment 1. The count, the € earned and the Home chip update together.</span></div></button></li>
+    <li><button data-s="4"><span class="n">5</span><div><b>19 friends in</b><span>"Chances left", not "distance to go".</span></div></button></li>
+    <li><button data-s="5"><span class="n">6</span><div><b>The 20th friend: Level 2 grows</b><span>Craft moment 2. The cap becomes a door, not a greyed-out button.</span></div></button></li>
+    <li><button data-s="6"><span class="n">↺</span><div><b>Reset</b><span>Back to a new member.</span></div></button></li>
+  </ol>
+  <p class="note">Prototype only: the display font is a Wallop trial, and the cap of 20 comes from Joko's help center. Level 2's contents are a teaser.</p>
+</aside>
+
+<script>
+const LOGO_ROUND = `<svg width="100%" height="100%" viewBox="0 0 50 50"><clipPath id="c"><rect width="50" height="50" rx="25"/></clipPath><g clip-path="url(#c)"><rect width="50" height="50" fill="#66E86B"/><path d="M31.42 6.41c2-.19 3.82 1.43 3.33 3.38-.26 1.05-1.34 2.98-1.84 4l-2.66 5.53c1.22.17 4.26.4 5.15.95.65.4 1.15 1.08 1.32 1.83.08.32.08.65.02.97-.11.56-.43 1.23-.69 1.74-3.47 6.65-8.95 12.18-14.78 16.81-.91.72-1.65 1.36-2.81 1.63-.61.12-1.24.04-1.8-.23-1.53-.75-2.02-2.43-1.26-3.88 1.49-2.85 2.74-5.84 4.18-8.7-.75-.16-1.52-.26-2.28-.37-.9-.14-1.9-.13-2.72-.56-.71-.37-1.17-.97-1.41-1.73-.34-1.05.17-1.9.64-2.81.22-.43.44-.86.66-1.28.9-1.65 1.97-3.11 3.11-4.58 2.36-3.07 5.01-5.89 7.92-8.44 1.11-.97 2.34-1.88 3.48-2.82.76-.63 1.49-1.15 2.44-1.44z" fill="#000"/><path d="M31.41 8.2c.29.02.51.31.69.52-.3 1-1.27 2.74-1.74 3.71l-2.72 5.74c-.37.77-1.08 1.94-1.23 2.72.93.02 2.37.3 3.32.41 1.42.17 2.86.32 4.27.51-.04 1.18-.78 2.21-1.36 3.2-2.3 3.88-5.42 7.35-8.65 10.48-1.27 1.24-2.98 2.6-4.39 3.69-.62.48-1.39 1.21-2.1 1.47-.5-.06-.81-.23-.59-.78.31-.77.7-1.48 1.05-2.23l3.05-6.35c.44-.9 1-2.37 1.47-3.17-.98-.05-2.12-.26-3.18-.41-.58-.07-4.14-.38-4.44-.76-.3-.4.98-2.41 1.3-2.95 2.33-3.89 5.32-7.36 8.63-10.45 2.06-1.94 4.21-3.86 6.62-5.37z" fill="#fff"/></g></svg>`;
+const BOLT = (c='#000',s=14)=>`<svg width="${s}" height="${s}" viewBox="0 0 20 32" fill="none"><path d="M14.3 1.1c1.9-1.3 4.6.7 3.5 3L14.3 11.4l3.3.4c1.6.2 2.5 1.9 1.9 3.3C16.7 21.1 10.5 27.2 5.4 30.8c-1.9 1.3-4.6-.7-3.5-3l3.5-7.3-3.4-.4C.5 19.9-.4 18.2.2 16.8 3 10.8 9.2 4.7 14.3 1.1z" stroke="${c}" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+const WORDMARK = `<svg width="96" height="32" viewBox="0 0 95 32"><path d="M14.3 1.1c1.9-1.3 4.6.7 3.5 3L14.3 11.4l3.3.4c1.6.2 2.5 1.9 1.9 3.3C16.7 21.1 10.5 27.2 5.4 30.8c-1.9 1.3-4.6-.7-3.5-3l3.5-7.3-3.4-.4C.5 19.9-.4 18.2.2 16.8 3 10.8 9.2 4.7 14.3 1.1z" fill="none" stroke="#fff" stroke-width="2"/><path d="M32.3 24.8c-2.1 0-3.7-.6-4.8-1.7-1.1-1.1-1.7-2.7-1.7-4.6 0-.7.1-1.6.3-2.6l4.6.9c-.1.5-.1 1-.1 1.5 0 1.5.6 2.2 1.7 2.2.7 0 1.1-.2 1.4-.7.3-.5.4-1.3.4-2.3v-10H39v11.2c0 1.9-.6 3.4-1.8 4.5-1.1 1-2.8 1.6-4.9 1.6zM56.3 22.3c-1.7 1.7-3.8 2.5-6.4 2.5s-4.7-.8-6.4-2.5c-1.7-1.7-2.5-3.8-2.5-6.3s.8-4.7 2.5-6.3c1.7-1.7 3.8-2.5 6.4-2.5s4.7.8 6.4 2.5c1.7 1.7 2.5 3.8 2.5 6.3s-.8 4.6-2.5 6.3zm-9.2-3.1c.7.8 1.7 1.2 2.8 1.2s2.1-.4 2.8-1.2c.7-.8 1.1-1.9 1.1-3.2s-.4-2.4-1.1-3.2c-.7-.8-1.7-1.2-2.8-1.2s-2.1.4-2.8 1.2c-.7.8-1.1 1.9-1.1 3.2s.4 2.4 1.1 3.2zM71.9 17.2c.8 1.1 1.4 1.8 1.9 2.2.5.4 1 .5 1.5.5h.7v4.4c-.3.1-.7.2-1.2.2-1.5 0-2.7-.4-3.8-1.1-1-.7-2.2-2-3.5-4l-.9-1.3-.9 1.2v5.1h-4.8v-17h4.8v7.1l4.9-7.1h5.5l-5.8 7.7 1.6 2.1zM92 22.3c-1.7 1.7-3.8 2.5-6.4 2.5s-4.7-.8-6.4-2.5c-1.7-1.7-2.5-3.8-2.5-6.3s.8-4.7 2.5-6.3c1.7-1.7 3.8-2.5 6.4-2.5s4.7.8 6.4 2.5c1.7 1.7 2.5 3.8 2.5 6.3s-.8 4.6-2.5 6.3zm-9.2-3.1c.7.8 1.7 1.2 2.8 1.2s2.1-.4 2.8-1.2c.7-.8 1.1-1.9 1.1-3.2s-.4-2.4-1.1-3.2c-.7-.8-1.7-1.2-2.8-1.2s-2.1.4-2.8 1.2c-.7.8-1.1 1.9-1.1 3.2s.4 2.4 1.1 3.2z" fill="#fff"/></svg>`;
+const HEART = `<svg viewBox="0 0 24 24"><path class="fill" d="M12 20.5s-7.5-4.6-7.5-10.1A4.1 4.1 0 0112 8a4.1 4.1 0 017.5 2.4c0 5.5-7.5 10.1-7.5 10.1z"/></svg>`;
+
+const $ = id => document.getElementById(id);
+document.querySelectorAll('.bolts').forEach(e=>e.innerHTML = '<img src="assets/fig/ic-joko.svg" style="width:16px;height:16px" alt=""><img src="assets/fig/ic-joko.svg" style="width:16px;height:16px" alt="">');
+['msgLogo','qrLogo','pushLogo'].forEach(id=>$(id).innerHTML = LOGO_ROUND);
+
+/* ---- state ---- */
+let friends = 0, cur = 'home';
+const EARN = n => n===0 ? 0 : n>=20 ? 49.89 : Math.round((5.89 + (n-1)*2.2)*100)/100;
+const fmt = v => v.toFixed(2).replace('.', ',');
+const NAMES = ['Léa','Hugo','Inès','Nathan','Chloé','Yanis','Manon','Lucas','Camille','Adam','Sarah','Théo','Jade','Louis','Emma','Noah','Lina','Jules','Zoé','Sacha'];
+
+const heartsEl = $('hearts');
+for (let i=0;i<20;i++){ const d=document.createElement('span'); d.className='h'; d.innerHTML='<img class="off" src="assets/fig/heart-off.svg" alt=""><img class="on" src="assets/fig/heart-on.svg" alt="">'; heartsEl.appendChild(d); }
+
+const AV = (cls,src,l,t)=>`<span class="${cls}" style="left:${l}px;top:${t}px"><img src="assets/fig/${src}" alt=""></span>`;
+const COIN = (l,t,w,h,r)=>`<img class="coin" src="assets/fig/coin-heart.png" style="left:${l}px;top:${t}px;width:${w}px;height:${h}px;transform:rotate(${r}deg);object-fit:cover" alt="">`;
+const LOGO = (l,t,sz,file)=>`<img src="assets/fig/${file}" style="left:${l-sz*.2}px;top:${t-sz*.18}px;width:${sz*1.4}px;height:${sz*1.4}px" alt="">`;
+const PLANT = (l,t,sz)=>`<img class="plant" src="assets/fig/plant-lvl2.png" style="left:${l}px;top:${t}px;width:${sz}px;height:${sz}px" alt="">`;
+function renderCardArt(){
+  // content card (Figma 20:7976 / 23:11619 / 23:14490)
+  $('cardArt').innerHTML = friends===0
+    ? AV('avf','av2.png',16,45.95)+AV('avf','av1.png',33.85,-16)+LOGO(53.8,35.45,33.6,'joko-badge-l.svg')+AV('avf','av3.png',47.5,72.2)
+    : friends<20
+    ? COIN(62.66,47.6,50,50.746,8)+COIN(26.86,87.81,39,39.582,-9)+COIN(16.77,-16.32,67,68,-9)
+    : PLANT(-17,-27,166);
+  // bullet (Figma 23:17237 / 23:25891 / 23:17273)
+  $('bulletArt').innerHTML = friends===0
+    ? AV('avs','av-small.png',60,45)+AV('avf','av2.png',16,15.95)+AV('avf','av1.png',43.85,-16)+LOGO(63,31,24,'joko-badge.svg')
+    : friends<20
+    ? COIN(15.89,-15.3,55,55.821,-9)+COIN(38.34,48.3,32,32.478,-9)+COIN(70.75,16.7,40,40.597,8.4)
+    : PLANT(-1,-24,114);
+}
+
+function render(animateIndex){
+  // hearts
+  [...heartsEl.children].forEach((h,i)=>{
+    const on = i<friends;
+    h.classList.toggle('on', on);
+    if (i===animateIndex && on){
+      h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop');
+      const b=document.createElement('span'); b.className='burst';
+      for(let k=0;k<8;k++){const a=k/8*Math.PI*2; const p=document.createElement('i'); p.style.setProperty('--x',Math.cos(a)*22+'px'); p.style.setProperty('--y',Math.sin(a)*22+'px'); b.appendChild(p);}
+      h.appendChild(b); setTimeout(()=>b.remove(),800);
+    }
+  });
+  $('count').textContent = friends;
+  heartsEl.classList.toggle('off', friends===0);
+  $('cardBtn').textContent = friends===0 ? 'Invite first friend' : 'Invite my contacts';
+  $('cardBtn').onclick = friends===0 ? ()=>openSheet('shareSheet') : ()=>toast('Contacts would open here');
+  // value block
+  const prog = friends>0;
+  $('valDefault').classList.toggle('hidden', prog);
+  $('valProgress').classList.toggle('hidden', !prog);
+  if (friends>=20) $('chancesLine').textContent='All 20 hearts filled 💚';
+  else $('chancesLine').innerHTML='<span id="chances">'+(20-friends)+'</span> more chance'+(20-friends>1?'s':'')+' to share the love';
+  // buttons
+  $('primary').textContent = friends>=20 ? 'See Level 2' : prog ? 'Invite a friend' : 'Invite first friend';
+  $('primary').onclick = friends>=20 ? ()=>go('lvl') : ()=>openSheet('shareSheet');
+  $('secondary').textContent = prog ? 'My referrals' : 'Invite my contacts';
+  $('secondary').onclick = prog ? ()=>toast(friends+' friend'+(friends>1?'s':'')+' joined · status per friend') : ()=>toast('Contacts would open here');
+  // home chip + card + bullet
+  const left=20-friends, more=`${left} more chance${left>1?'s':''}`;
+  setChip(friends===0 ? 'Give 3€, Get 3€' : fmt(EARN(friends))+' € earned');
+  if (friends===0){ $('cardTitle').textContent='Give 3€, Get 3€'; $('cardSub').textContent='+ 10% of their cash back for a year'; $('cardCta').textContent='Share the love'; }
+  else if (friends<20){ $('cardTitle').textContent=fmt(EARN(friends))+' € earned'; $('cardSub').innerHTML=`<b>${more} </b>to share the love`; $('cardCta').textContent='The more the merrier'; }
+  else { $('cardTitle').textContent='49,89 € earned'; $('cardSub').innerHTML='And <b>Joko Level 2 unlocked </b>!'; $('cardCta').textContent='See what’s next'; }
+  $('cardCta').onclick = ()=> go(friends>=20 ? 'lvl' : 'share');
+  if (friends===0){ $('bulletTitle').textContent='Give 3€, Get 3€'; $('bulletSub').innerHTML='<b>+ 10%</b> of their cash back for a year'; }
+  else if (friends<20){ $('bulletTitle').textContent=fmt(EARN(friends))+' € earned'; $('bulletSub').innerHTML=`<b>${more}</b> to share the love`; }
+  else { $('bulletTitle').textContent='49,89 € earned'; $('bulletSub').innerHTML='And <b>Joko Level 2 unlocked </b>!'; }
+  renderCardArt();
+  // profile
+  $('profPill').textContent = friends>=20 ? 'Joko Level 2' : 'Joko Level 1';
+  $('profLine').innerHTML = friends===0 ? 'Give 3€, get 3€ by inviting a friend!' : friends<20 ? (20-friends)+' more friend'+(20-friends>1?'s':'')+' until Level 2!' : 'Level 2 unlocked, <u onclick="go(\'lvl\')">see what’s next!</u>';
+  $('profFriends').style.display = friends>0 ? '' : 'none';
+  $('profAlert').style.display = $('profHeart').style.display = friends>=20 ? '' : 'none';
+}
+
+let placement = 'card';
+function setPlacement(p){
+  placement = p;
+  document.querySelectorAll('#home [data-place]').forEach(e=>e.classList.toggle('show', e.dataset.place.split(' ').includes(p)));
+  $('homeChip').style.display = p==='badge' ? '' : 'none';
+  $('bfChip').style.display = p==='badge' ? 'none' : '';
+  document.querySelectorAll('#placement button').forEach(b=>b.classList.toggle('on', b.dataset.p===p));
+}
+document.querySelectorAll('#placement button').forEach(b=>b.onclick=()=>{ setPlacement(b.dataset.p); if(cur!=='home'){ stack=['home',cur]; go('home'); } });
+
+function setChip(text){
+  const t=$('chipText'); if (t.textContent===text) return;
+  t.style.transform='translateY(-8px)'; t.style.opacity=0;
+  setTimeout(()=>{ t.textContent=text; t.style.transform='translateY(8px)'; requestAnimationFrame(()=>{ t.style.transform=''; t.style.opacity=1; }); $('homeChip').classList.remove('bump'); void $('homeChip').offsetWidth; $('homeChip').classList.add('bump'); },200);
+}
+
+function countUp(from,to){
+  const el=$('earned'); const t0=performance.now(), d=900;
+  function step(t){ const k=Math.min(1,(t-t0)/d); const e=1-Math.pow(1-k,3); el.textContent=fmt(from+(to-from)*e); if(k<1) requestAnimationFrame(step); }
+  requestAnimationFrame(step);
+}
+
+/* ---- navigation ---- */
+const SCREENS = ['home','profile','share','lvl'];
+let stack = ['home'];
+function place(el, cls, z, instant){
+  if (instant){ el.style.transition='none'; }
+  el.classList.remove('off-left','off-right'); if (cls) el.classList.add(cls);
+  el.style.zIndex = z; el.inert = !!cls;
+  if (instant){ void el.offsetWidth; el.style.transition=''; }
+}
+function go(id){
+  if (id===cur) return;
+  const from=$(cur), to=$(id), i=stack.indexOf(id), fwd = i<0;
+  if (fwd) stack.push(id); else stack = stack.slice(0,i+1);
+  SCREENS.forEach(s=>{ if(s!==id && s!==cur) place($(s),'off-right',0,true); });
+  place(to, fwd?'off-right':'off-left', fwd?2:1, true);
+  place(to, null, fwd?2:1);
+  place(from, fwd?'off-left':'off-right', fwd?1:2);
+  $('phone').scrollLeft=0;
+  if (id==='lvl') playLevel(); else $('lvl').classList.remove('play');
+  cur=id; autoStep();
+}
+function back(){ go(stack.length>1 ? stack[stack.length-2] : 'home'); }
+
+function playLevel(){
+  const l=$('lvl'); l.classList.remove('play'); void l.offsetWidth; l.classList.add('play');
+  const c=$('confetti'); c.innerHTML='';
+  for(let i=0;i<34;i++){ const p=document.createElement('i'); p.textContent = i%3? '💚':'♥'; p.style.left=Math.random()*100+'%'; p.style.fontSize=(12+Math.random()*16)+'px'; p.style.color='#fff'; p.style.setProperty('--r',(Math.random()*540-270)+'deg'); p.style.animationDuration=(2.2+Math.random()*1.6)+'s'; p.style.animationDelay=(.9+Math.random()*.9)+'s'; c.appendChild(p); }
+}
+
+/* ---- overlays ---- */
+function openSheet(id){ closeSheets(true); $('scrim').classList.add('on'); $(id).classList.add('on'); if(id==='qrSheet') drawQR(); if(id==='shareSheet' && !jumping){ curStep=2; markStep(); } }
+function closeSheets(keepScrim){ document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on')); if(!keepScrim) $('scrim').classList.remove('on'); }
+let toastT; function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('on'),2000); }
+let pushT; function showPush(text){ $('pushText').textContent=text; $('push').classList.add('on'); clearTimeout(pushT); pushT=setTimeout(hidePush,3800); }
+function hidePush(){ $('push').classList.remove('on'); }
+
+function sent(){
+  closeSheets(); toast('Gift sent 💚 We’ll tell you when they join');
+  setTimeout(()=>friendJoins(), 2300);
+}
+
+function friendJoins(){
+  if (friends>=20) return;
+  const before = EARN(friends);
+  friends++;
+  const name = NAMES[(friends-1)%NAMES.length];
+  showPush(`${name} joined with your link 💚 You both get 3 € once ${friends%2?'she':'he'} earns ${friends%2?'her':'his'} first 5 €.`);
+  if (cur!=='share') go('share');
+  setTimeout(()=>{ render(friends-1); countUp(before, EARN(friends)); autoStep(); if (friends===20) reachCap(); }, 450);
+}
+
+function reachCap(){
+  [...heartsEl.children].forEach((h,i)=>setTimeout(()=>h.classList.add('pulse'), i*30));
+  setTimeout(()=>{ [...heartsEl.children].forEach(h=>h.classList.remove('pulse')); hidePush(); go('lvl'); }, 1700);
+}
+
+/* ---- QR (decorative) ---- */
+function drawQR(){
+  const c=$('qr'), x=c.getContext('2d'), N=29; x.fillStyle='#fff'; x.fillRect(0,0,N,N);
+  let s=7; const rnd=()=> (s=(s*9301+49297)%233280)/233280;
+  x.fillStyle='#000';
+  for(let i=0;i<N;i++) for(let j=0;j<N;j++) if(rnd()>.5) x.fillRect(i,j,1,1);
+  const finder=(a,b)=>{ x.fillStyle='#fff'; x.fillRect(a-1,b-1,9,9); x.fillStyle='#000'; x.fillRect(a,b,7,7); x.fillStyle='#fff'; x.fillRect(a+1,b+1,5,5); x.fillStyle='#000'; x.fillRect(a+2,b+2,3,3); };
+  finder(0,0); finder(N-7,0); finder(0,N-7);
+  x.fillStyle='#fff'; x.fillRect(11,11,7,7);
+}
+
+/* ---- side panel ---- */
+const stepsEl=[...document.querySelectorAll('#steps button')];
+let curStep=0;
+let jumping=false;
+function autoStep(){ if(jumping) return; curStep = cur==='home'?0 : cur==='profile'?7 : cur==='lvl'?5 : friends===0?1 : friends>=19?4 : 3; markStep(); }
+function markStep(){ stepsEl.forEach(b=>b.classList.toggle('cur', +b.dataset.s===curStep)); }
+stepsEl.forEach(b=>b.onclick=()=>jump(+b.dataset.s));
+function reset(){ friends=0; render(); closeSheets(); hidePush(); }
+function jump(s){
+  jumping=true; stack = cur==='home' ? ['home'] : ['home',cur];
+  switch(s){
+    case 0: reset(); go('home'); break;
+    case 1: if(friends>=20) reset(); go('share'); break;
+    case 2: if(friends>=20) reset(); go('share'); setTimeout(()=>openSheet('shareSheet'),400); break;
+    case 3: if(friends>=19) reset(); go('share'); setTimeout(()=>friendJoins(),400); break;
+    case 4: reset(); friends=19; render(); $('earned').textContent=fmt(EARN(19)); go('share'); break;
+    case 5: if(friends<19){ friends=19; render(); $('earned').textContent=fmt(EARN(19)); } go('share'); setTimeout(()=>friendJoins(),500); break;
+    case 6: reset(); go('home'); break;
+    case 7: go('profile'); break;
+  }
+  jumping=false; curStep = s===6 ? 0 : s; markStep();
+}
+setPlacement('card'); render(); markStep();
+</script>
+</body>
+</html>
