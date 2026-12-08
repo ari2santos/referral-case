@@ -641,7 +641,9 @@ function fitPhone(){
   const vw=document.documentElement.clientWidth, z=vw/375;
   // Home Screen app (transparent status bar): the page covers the whole screen, but iOS reports the viewport
   // short by the status bar height, which cut off the bottom CTA. Use the screen height there.
-  const app=document.documentElement.classList.contains('standalone') && screen.height>screen.width;
+  // iOS only (Safari or Chrome, both WebKit): Android's screen.height includes the system bars, so it would overflow there.
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  const app=ios && document.documentElement.classList.contains('standalone') && screen.height>screen.width;
   const vh = app ? Math.max(screen.height, ...hs) : Math.min(...hs.filter(h=>h>0));
   r.setProperty('--z', z); r.setProperty('--ph', (vh/z)+'px');
 }
