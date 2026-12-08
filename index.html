@@ -224,7 +224,12 @@
   .terms{text-align:center;padding:0 16px 16px;font-size:12px;line-height:1.2;color:#747474}
   .terms b{display:block;color:#000;font-size:14px;font-weight:600;margin-bottom:4px}
   .terms a{color:#747474}
-  .actions{position:sticky;bottom:0;background:#fff;backdrop-filter:blur(4px);z-index:3;text-align:center}
+  /* The CTAs are a footer under their own scroll area, not position:sticky: in the iOS Home Screen app WebKit
+     anchored the sticky footer ~58pt below the part of the screen it draws, hiding "My referrals". */
+  #share{overflow:hidden;display:flex;flex-direction:column}
+  #share .scrollin{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;position:relative}
+  #share .scrollin::-webkit-scrollbar{display:none}
+  .actions{position:relative;flex:none;background:#fff;z-index:3;text-align:center}
   .actions .sticky{display:flex;flex-direction:column;gap:8px;align-items:center;padding:8px 16px}
   .btn{width:100%;height:44px;border-radius:96px;background:#000;color:#fff;font-size:16px;font-weight:500;line-height:1.2;transition:transform .15s}
   .btn:active{transform:scale(.97)}
@@ -421,6 +426,7 @@
 
   <!-- ===== SHARE PAGE ===== -->
   <section class="screen off-right" id="share" inert>
+    <div class="scrollin">
     <div class="hero">
       <img class="person" src="assets/fig/hero-2x.png" alt="">
       <div class="h-title"><p>Ready to share</p><div class="l2"><span>your love for</span><img src="assets/fig/joko-logo-h.svg" alt="Joko"><span>?</span></div></div>
@@ -460,6 +466,7 @@
         </div>
       </div>
       <div class="terms"><b>Specific terms</b>Your friend needs to connect an eligible bank and earn 5 € of cashback within 90 days. <a href="#" onclick="nr();return false">Read more</a></div>
+    </div>
     </div>
     <div class="actions">
       <div class="sticky">
@@ -701,7 +708,7 @@ function setBand(){
   const under = el && el.getBoundingClientRect().bottom <= band.getBoundingClientRect().height ? '#ffffff' : top;
   band.style.background=under;
 }
-document.querySelectorAll('.screen').forEach(s=>s.addEventListener('scroll', ()=>{ if(s.id===cur) setBand(); }, {passive:true}));
+document.querySelectorAll('.screen').forEach(s=>s.addEventListener('scroll', ()=>{ if(s.id===cur) setBand(); }, {passive:true, capture:true}));
 let appVh=Infinity;
 function fitPhone(){
   const r=document.documentElement.style;
