@@ -395,7 +395,7 @@
       <div class="codeblock"><div class="in">
         <div class="c"><small>Share your code</small><b>UBBAKZ</b></div>
         <div class="acts">
-          <button onclick="toast('Link copied')" aria-label="Copy"><img src="assets/fig/ic-copy.svg" alt=""></button>
+          <button onclick="nr()" aria-label="Copy"><img src="assets/fig/ic-copy.svg" alt=""></button>
           <button onclick="nr()" aria-label="Share"><img src="assets/fig/ic-share.svg" alt=""></button>
           <button id="qrBtn" onclick="toggleQR()" aria-label="Show QR code" aria-pressed="false"><span class="qr-ic"><img src="assets/fig/qr-ul.svg" style="left:.53px;top:.53px;width:9px;height:9px" alt=""><img src="assets/fig/qr-ur.svg" style="right:.53px;top:.53px;width:9px;height:9px" alt=""><img src="assets/fig/qr-ll.svg" style="left:.53px;bottom:.53px;width:9px;height:9px" alt=""><img src="assets/fig/qr-lr.svg" style="right:.53px;bottom:.53px;width:9px;height:9px" alt=""></span></button>
         </div>
@@ -464,7 +464,7 @@
       <button class="app" onclick="sent()"><span class="ic" style="background:#25d366">✆</span>WhatsApp</button>
       <button class="app" onclick="sent()"><span class="ic" style="background:linear-gradient(45deg,#f9ce34,#ee2a7b,#6228d7)">◎</span>Instagram</button>
       <button class="app" onclick="closeSheets();setTimeout(()=>toggleQR(true),350)"><span class="ic" style="background:#111"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/></svg></span>QR code</button>
-      <button class="app" onclick="closeSheets();toast('Link copied')"><span class="ic" style="background:#8e8e93">⧉</span>Copy</button>
+      <button class="app" onclick="closeSheets();nr()"><span class="ic" style="background:#8e8e93">⧉</span>Copy</button>
     </div>
   </div>
 
