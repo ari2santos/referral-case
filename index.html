@@ -647,7 +647,13 @@ fitPhone(); document.fonts.ready.then(fitPhone);
 const NR='👀 Not part of the redesign';
 function nr(){ toast(NR); }
 document.addEventListener('click', e=>{ if (e.target.closest('#phone [data-nr]')) nr(); });
-function toggleQR(on){
+// Centre the QR card vertically between the nav title and the code box (the title sits higher in the Home Screen app).
+function placeQR(){
+  const h=document.querySelector('#share .hero'), q=$('qrCard'), hr=h.getBoundingClientRect(), z=hr.height/h.offsetHeight || 1;
+  const t=document.querySelector('#share .mh .ttl').getBoundingClientRect().bottom, b=document.querySelector('#share .codeblock').getBoundingClientRect().top;
+  q.style.top=Math.round(((t+b)/2-hr.top)/z - q.offsetHeight/2)+'px';
+}
+function toggleQR(on){ placeQR();
   const h=document.querySelector('#share .hero'); on = on===undefined ? !h.classList.contains('qr') : on;
   h.classList.toggle('qr',on); $('qrBtn').classList.toggle('on',on); $('qrBtn').setAttribute('aria-pressed',on);
 }
