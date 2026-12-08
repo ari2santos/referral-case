@@ -112,9 +112,9 @@
   .pill-ill .txt{display:flex;flex-direction:column;gap:4px;align-items:center;width:343px;text-align:center}
   .pill-ill h2{font-family:var(--display);font-weight:700;font-size:24px;line-height:1.2;letter-spacing:-.48px}
   .pill-ill .since{font-size:14px;line-height:1.4}
-  .pill-ill .lvlrow{display:flex;align-items:center;justify-content:center;gap:8px;padding-top:6px;font-size:12px;line-height:1.2;color:#444;white-space:nowrap}
-  .pill-ill .lvlrow .pp{display:flex;align-items:center;gap:4px;background:#d7ffe0;border-radius:200px;padding:4px 8px;color:#000}
-  .pill-ill .lvlrow .pp img{width:12px;height:12px}
+  .pill-ill .lvlrow{display:flex;align-items:center;justify-content:center;gap:8px;padding-top:6px;font-size:16px;line-height:1.2;color:#444;white-space:nowrap}
+  .pill-ill .lvlrow .pp{display:flex;align-items:center;gap:4px;background:#d7ffe0;border-radius:200px;padding:4px 8px;color:#000;font-weight:500}
+  .pill-ill .lvlrow .pp img{width:16px;height:16px}
   .pill-ill u{cursor:pointer}
   .blk{background:#fff;border:1px solid #e3e3e3;border-radius:16px;padding:16px 16px 8px;display:flex;flex-direction:column;gap:12px}
   .blk.bare{padding:8px 16px;gap:0}
@@ -247,8 +247,8 @@
   .lvl.play .stage .coin{animation:grown .4s .9s cubic-bezier(.22,1,.36,1) forwards}
   @keyframes potIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   @keyframes grown{from{opacity:1}to{opacity:1;transform:none}}
-  .pill.l2{height:36px;padding:4px 16px 4px 0;gap:0;opacity:0}
-  .pill.l2 .bolts{display:flex;gap:3px;align-items:center;padding:0 10px;height:36px}
+  .pill.l2{opacity:0}
+  .pill.l2 .bolts{display:flex;gap:4px;align-items:center}
   .lvl-t{display:flex;flex-direction:column;gap:12px;text-align:center;width:100%;line-height:1.2}
   .lvl-t p{opacity:0}
   .lvl-t .a{font-family:var(--display);font-weight:700;font-size:24px;letter-spacing:-.48px}
@@ -391,7 +391,7 @@
       <div class="pill-ill">
         <img class="idc" src="assets/fig/id-card.png" alt="">
         <div class="txt"><h2>Fabien Levrey</h2><p class="since">Member since 2012</p>
-          <div class="lvlrow"><span class="pp"><img src="assets/fig/ic-bolt12.svg" alt=""><span id="profPill">Joko Level 1</span></span><span id="profLine"></span></div></div>
+          <div class="lvlrow"><span class="pp"><img src="assets/fig/ic-bolt16.svg" alt=""><img id="profBolt2" src="assets/fig/ic-bolt16.svg" alt=""><span id="profPill">Joko Level 1</span></span><span id="profLine"></span></div></div>
       </div>
       <div class="blk"><h5>Finance</h5><div class="rows"><div class="li" data-nr><img src="assets/fig/pi-earn.svg" alt=""><span>Earnings history</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div><div class="li" data-nr><img src="assets/fig/pi-bank.svg" alt=""><span>Manager bank connections</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div><div class="li" data-nr><img src="assets/fig/pi-budget.svg" alt=""><span>Budget analysis</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div><div class="li" data-nr><img src="assets/fig/pi-pay.svg" alt=""><span>Payment methods</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div></div></div>
       <div class="blk"><h5>Joko Club</h5><div class="rows"><button class="li" onclick="go(friends>=20?'lvl':'share')"><img src="assets/fig/pi-share.svg" alt=""><span>Share the love</span><span class="end"><img id="profAlert" src="assets/fig/pi-warn.svg" alt=""><img id="profHeart" src="assets/fig/pi-heart.svg" alt=""><img src="assets/fig/ic-chev.svg" alt=""></span></button><button class="li" id="profFriends" onclick="nr()"><img src="assets/fig/pi-friends.svg" alt=""><span>Friends you invited</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></button></div></div>
@@ -598,7 +598,8 @@ function render(animateIndex){
   renderCardArt();
   // profile
   $('profPill').textContent = friends>=20 ? 'Joko Level 2' : 'Joko Level 1';
-  $('profLine').innerHTML = friends===0 ? 'Give 3€, get 3€ by inviting a friend!' : friends<20 ? (20-friends)+' more friend'+(20-friends>1?'s':'')+' until Level 2!' : 'Level 2 unlocked, <u onclick="go(\'lvl\')">see what’s next!</u>';
+  $('profBolt2').style.display = friends>=20 ? '' : 'none';
+  $('profLine').textContent = friends===0 ? 'Give 3€, get 3€' : friends<20 ? fmt(EARN(friends))+' € earned !' : 'unlocked !';
   $('profFriends').style.display = friends>0 ? '' : 'none';
   $('profAlert').style.display = $('profHeart').style.display = friends>=20 ? '' : 'none';
 }
