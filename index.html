@@ -227,8 +227,11 @@
 
   /* ---------- Level 2 (Figma 25:32352) ---------- */
   .lvl{background:#66e86b}
-  .lvl-col{position:absolute;left:50%;top:calc(50% + .5px);transform:translate(-50%,-50%);width:343px;display:flex;flex-direction:column;gap:24px;align-items:center}
-  .stage{position:relative;width:375px;height:328px;flex:none;overflow:hidden}
+  .lvl-col{position:absolute;left:50%;top:calc(var(--hd) + (var(--ph,812px) - var(--hd) - 103px)/2);transform:translate(-50%,-50%);width:343px;display:flex;flex-direction:column;gap:24px;align-items:center}
+  .lvl{--hd:103px;--sh:clamp(160px, calc(var(--ph,812px) - 470px), 328px)}
+  .standalone .lvl{--hd:86px}
+  /* Figma: 375×328 image box; on screens shorter than the 812px frame it scales down so nothing runs under the button */
+  .stage{position:relative;width:calc(var(--sh) * 375 / 328);height:var(--sh);flex:none;overflow:hidden}
   .stage img{position:absolute;left:0;top:-7.64%;width:100%;height:114.33%;transform:scale(.2);transform-origin:50% 80%;opacity:0}
   .lvl.play .stage img{animation:grow 1.3s .15s var(--spring) forwards}
   @keyframes grow{0%{transform:scale(.2);opacity:0}30%{opacity:1}100%{transform:scale(1);opacity:1}}
@@ -246,9 +249,6 @@
   .lvl-btn{position:absolute;left:16px;width:343px;bottom:59px;opacity:0}
   .lvl.play .lvl-btn{animation:rise .5s 1.6s var(--ease-out) forwards}
   @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-  .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-  .confetti i{position:absolute;top:-30px;font-style:normal;animation:fall linear forwards}
-  @keyframes fall{to{transform:translateY(900px) rotate(var(--r))}}
 
   /* ---------- Overlays ---------- */
   .scrim{position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
@@ -440,13 +440,12 @@
   <!-- ===== LEVEL 2 ===== -->
   <section class="screen lvl off-right" id="lvl" inert>
     <div class="mh  "><div class="sb"><span class="t">9:41</span><img class="sig" src="assets/fig/sb-signal-b.svg" alt=""><img class="wifi" src="assets/fig/sb-wifi-b.svg" alt=""><img class="bat" src="assets/fig/sb-battery-b.svg" alt=""></div><div class="navr"><button class="back" onclick="back()" aria-label="Back"><img src="assets/fig/ic-back-b.svg" alt=""></button><span class="ttl">Joko Club</span><span class="sp"></span></div></div>
-    <div class="confetti" id="confetti"></div>
     <div class="lvl-col">
       <div class="stage"><img src="assets/fig/plant-lvl2.png" alt="A plant growing from a pot, holding a euro coin"></div>
       <span class="pill l2"><span class="bolts"></span>Joko Level 2</span>
       <div class="lvl-t"><p class="a">Fabien, you’ve earned</p><p class="b">49,89 €</p><p class="c">and unlocked Joko Level 2 !</p></div>
     </div>
-    <button class="btn lvl-btn" onclick="openSheet('teaserSheet')">See what’s next</button>
+    <button class="btn lvl-btn" onclick="nr()">See what’s next</button>
   </section>
 
   <!-- ===== OVERLAYS ===== -->
@@ -479,18 +478,6 @@
     <button class="btn" style="margin-top:14px" onclick="closeSheets();setTimeout(()=>friendJoins(),900)">Done</button>
   </div>
 
-  <div class="sheet" id="teaserSheet" role="dialog" aria-label="What's next">
-    <div class="grab"></div>
-    <div class="teaser">
-      <span class="pill"><span class="bolts"></span>Joko Level 2</span>
-      <h4>You've outgrown the cap</h4>
-      <ul>
-        <li>Keep sharing beyond 20 friends</li>
-        <li>What else Level 2 holds is Joko's to fill in</li>
-      </ul>
-    </div>
-    <button class="btn" style="margin-top:14px" onclick="closeSheets();toast('Application sent')">Join Level 2</button>
-  </div>
 
   <div class="push" id="push" onclick="hidePush();if(cur!=='share')go('share');">
     <div class="ic" id="pushLogo"></div>
@@ -679,8 +666,6 @@ function back(){
 
 function playLevel(){
   const l=$('lvl'); l.classList.remove('play'); void l.offsetWidth; l.classList.add('play');
-  const c=$('confetti'); c.innerHTML='';
-  for(let i=0;i<34;i++){ const p=document.createElement('i'); p.textContent = i%3? '💚':'♥'; p.style.left=Math.random()*100+'%'; p.style.fontSize=(12+Math.random()*16)+'px'; p.style.color='#fff'; p.style.setProperty('--r',(Math.random()*540-270)+'deg'); p.style.animationDuration=(2.2+Math.random()*1.6)+'s'; p.style.animationDelay=(.9+Math.random()*.9)+'s'; c.appendChild(p); }
 }
 
 /* ---- overlays ---- */
