@@ -245,9 +245,9 @@
   .stage img{position:absolute;left:0;top:-7.64%;width:100%;height:114.33%;opacity:0}
   .stage .sprout{transform-origin:49.7% 59.5%;transform:scale(.4,0)}
   .stage .coin{transform-origin:49.7% 40%;transform:scale(0)}
-  .lvl.play .stage .pot{animation:potIn .35s .05s var(--ease-out) forwards}
-  .lvl.play .stage .sprout{animation:grown .65s .35s cubic-bezier(.22,1,.36,1) forwards}
-  .lvl.play .stage .coin{animation:grown .4s .9s cubic-bezier(.22,1,.36,1) forwards}
+  .lvl.play .stage .pot{animation:potIn .25s var(--ease-out) forwards}
+  .lvl.play .stage .sprout{animation:grown .45s .15s cubic-bezier(.22,1,.36,1) forwards}
+  .lvl.play .stage .coin{animation:grown .3s .5s cubic-bezier(.22,1,.36,1) forwards}
   @keyframes potIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   @keyframes grown{from{opacity:1}to{opacity:1;transform:none}}
   .pill.l2{opacity:0}
@@ -257,12 +257,14 @@
   .lvl-t .a{font-family:var(--display);font-weight:700;font-size:24px;letter-spacing:-.48px}
   .lvl-t .b{font-family:var(--display);font-weight:700;font-size:40px;letter-spacing:-.8px}
   .lvl-t .c{font-weight:600;font-size:18px}
-  .lvl.play .pill.l2{animation:rise .45s 1.2s var(--ease-out) forwards}
-  .lvl.play .lvl-t .a{animation:rise .45s 1.28s var(--ease-out) forwards}
-  .lvl.play .lvl-t .b{animation:rise .45s 1.36s var(--ease-out) forwards}
-  .lvl.play .lvl-t .c{animation:rise .45s 1.44s var(--ease-out) forwards}
+  /* Plant → badge → "you've earned" → amount counts up (JS) → "and unlocked" → CTA */
+  .lvl.play .pill.l2{animation:rise .4s .8s var(--ease-out) forwards}
+  .lvl.play .lvl-t .a{animation:rise .4s 1.05s var(--ease-out) forwards}
+  .lvl.play .lvl-t .b{animation:rise .3s 1.3s var(--ease-out) forwards}
+  .lvl-t .b{font-variant-numeric:tabular-nums}
+  .lvl.play .lvl-t .c{animation:rise .4s 2.3s var(--ease-out) forwards}
   .lvl-btn{position:absolute;left:16px;width:343px;bottom:59px;opacity:0}
-  .lvl.play .lvl-btn{animation:rise .45s 1.6s var(--ease-out) forwards}
+  .lvl.play .lvl-btn{animation:rise .4s 2.55s var(--ease-out) forwards}
   @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
   /* ---------- Overlays ---------- */
@@ -465,7 +467,7 @@
     <div class="lvl-col">
       <div class="stage" role="img" aria-label="A plant growing from a pot, holding a euro coin"><img class="pot" src="assets/fig/plant-pot.png" alt=""><img class="sprout" src="assets/fig/plant-plant.png" alt=""><img class="coin" src="assets/fig/plant-coin.png" alt=""></div>
       <span class="pill l2"><span class="bolts"></span>Joko Level 2</span>
-      <div class="lvl-t"><p class="a">Fabien, you’ve earned</p><p class="b">49,89 €</p><p class="c">and unlocked Joko Level 2 !</p></div>
+      <div class="lvl-t"><p class="a">Fabien, you’ve earned</p><p class="b" id="lvlAmt">49,89 €</p><p class="c">and unlocked Joko Level 2 !</p></div>
     </div>
     <button class="btn lvl-btn" onclick="nr()">See what’s next</button>
   </section>
@@ -704,8 +706,17 @@ function back(){
   go(prev.length ? prev[prev.length-1] : 'home');
 }
 
+let countRun=0;
 function playLevel(){
   const l=$('lvl'); l.classList.remove('play'); void l.offsetWidth; l.classList.add('play');
+  countUp($('lvlAmt'), 49.89, 1300, 900);
+}
+// Counts the amount up from 0 while it rises in, easing out so it settles on the final number.
+function countUp(el, to, delay, dur){
+  const run=++countRun, show=v=>{ el.textContent=v.toFixed(2).replace('.',',')+' €'; };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches){ show(to); return; }
+  show(0);
+  setTimeout(()=>{ const t0=performance.now(); const step=now=>{ if(run!==countRun) return; const k=Math.min(1,(now-t0)/dur); show(to*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(step); }; requestAnimationFrame(step); }, delay);
 }
 
 /* ---- overlays ---- */
