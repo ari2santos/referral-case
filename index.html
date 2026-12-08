@@ -49,9 +49,12 @@
 
   /* ---------- Home (Figma 23:9786 / 23:14512 / 20:7956) ---------- */
   .mh.home{display:flex;flex-direction:column;gap:8px}
-  .home-row{display:flex;align-items:center;justify-content:space-between}
+  .home-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .home-row h1{flex:none}
+  .home-row .r .ib:not(.avatar){width:32px}
+  .home-row .r .chip{min-width:0;overflow:hidden}
   .home-row h1{font-family:var(--display);font-weight:700;font-size:32px;line-height:1.1;letter-spacing:-.64px}
-  .home-row .r{display:flex;gap:8px;align-items:center}
+  .home-row .r{display:flex;gap:4px;align-items:center;justify-content:flex-end;min-width:0}
   .chip{display:inline-flex;align-items:center;gap:4px;background:#d7ffe0;border-radius:200px;padding:4px 8px;font-size:16px;font-weight:500;line-height:1.2;white-space:nowrap;color:#000}
   .chip img{width:16px;height:16px;display:block}
   .chip.bf{background:#f8f8f8;cursor:default}
@@ -164,7 +167,7 @@
   .hero.qr .qrcard{transform:none;filter:none;opacity:1;pointer-events:auto}
   .qrcard .g{position:relative;width:185.977px;height:185.977px}
   .qrcard .g img{position:absolute;display:block}
-  .codeblock .acts button.on{background:#f1f1f1}
+  .codeblock .acts button#qrBtn.on{background:#f1f1f1}
   @media (prefers-reduced-motion:reduce){.hero .person,.hero .h-title,.qrcard{transition:opacity .2s}}
   .codeblock{position:absolute;left:16px;bottom:16px;width:343px;background:#fff;border:1px solid #e3e3e3;border-radius:16px;z-index:2}
   .codeblock .in{background:#f8f8f8;border:1px solid #e3e3e3;border-radius:16px;padding:16px;display:flex;gap:12px;align-items:center;margin:-1px}
@@ -172,8 +175,8 @@
   .codeblock small{font-size:12px;line-height:1.2;color:#747474}
   .codeblock b{font-family:var(--display);font-weight:700;font-size:24px;line-height:1.2;letter-spacing:-.48px}
   .codeblock .acts{display:flex}
-  .codeblock .acts button{width:44px;height:44px;border-radius:96px;display:grid;place-items:center;transition:background .2s}
-  .codeblock .acts button:hover{background:#ececec}
+  .codeblock .acts button{width:44px;height:44px;border-radius:96px;display:grid;place-items:center;background:#fff;transition:background .2s;-webkit-tap-highlight-color:transparent}
+  @media (hover:hover){.codeblock .acts button:not(.on):hover{background:#f8f8f8}}
   .codeblock .acts img{width:24px;height:24px;display:block}
   .qr-ic{position:relative;width:24px;height:24px}
   .qr-ic img{position:absolute}
@@ -656,7 +659,10 @@ function fitPhone(){
   // iOS only (Safari or Chrome, both WebKit): Android's screen.height includes the system bars, so it would overflow there.
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
   const app=ios && document.documentElement.classList.contains('standalone') && screen.height>screen.width;
-  const vh = app ? Math.max(screen.height, ...hs) : Math.min(...hs.filter(h=>h>0));
+  let vh = app ? Math.max(screen.height, ...hs) : Math.min(...hs.filter(h=>h>0));
+  // Chrome on iPhone (in the browser, not the Home Screen app) reports a stale viewport until the first scroll,
+  // so its bottom toolbar covered the secondary CTA. Keep the phone clear of that toolbar.
+  if (/CriOS/.test(navigator.userAgent) && !app) vh -= 56;
   r.setProperty('--z', z); r.setProperty('--ph', (vh/z)+'px');
 }
 addEventListener('orientationchange', ()=>setTimeout(fitPhone,300)); addEventListener('pageshow', fitPhone); addEventListener('load', ()=>{ fitPhone(); setTimeout(fitPhone,500); });
