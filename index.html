@@ -85,6 +85,7 @@
   .avf img,.avs img{width:100%;height:100%;border-radius:50%;display:block}
   .avs{border:1px solid #66e86b;padding:4px;border-radius:25.357px;width:38px;height:38px}
   .art > *{animation:coinIn .6s var(--spring) both}
+  [data-nr]{cursor:pointer}
   @keyframes coinIn{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
   button.avatar{cursor:pointer}
   [data-place]:not(.show){display:none}
@@ -301,16 +302,16 @@
         <div class="home-row"><h1>Home</h1>
           <div class="r">
             <button class="chip" id="homeChip" onclick="go(friends>=20?'lvl':'share')" aria-label="Joko Club"><img src="assets/fig/ic-gift16.svg" alt=""><span class="swap" id="chipText">Give 3€, Get 3€</span></button>
-            <span class="chip bf" id="bfChip"><img src="assets/fig/ic-bf16.svg" alt="">Black Friday</span>
-            <span class="ib"><img class="i24" src="assets/fig/ic-bell.svg" alt=""></span>
+            <span class="chip bf" id="bfChip" data-nr><img src="assets/fig/ic-bf16.svg" alt="">Black Friday</span>
+            <span class="ib" data-nr><img class="i24" src="assets/fig/ic-bell.svg" alt=""></span>
             <button class="ib avatar" onclick="go('profile')" aria-label="Profile"><img class="i40" src="assets/fig/ic-avatar.svg" alt=""><img class="warn" src="assets/fig/ic-warning.svg" alt=""></button>
           </div>
         </div>
       </div>
-      <div class="search"><img src="assets/fig/ic-search.svg" alt="">Search an offer, a brand...</div>
+      <div class="search" data-nr><img src="assets/fig/ic-search.svg" alt="">Search an offer, a brand...</div>
     </div>
     <div class="hc">
-      <div class="cats">
+      <div class="cats" data-nr>
         <div class="cat"><span class="c"><img src="assets/fig/ic-online.svg" alt=""></span>Online</div>
         <div class="cat"><span class="c"><img src="assets/fig/ic-cardlinked.svg" alt=""></span>Card-linked</div>
         <div class="cat"><span class="c"><img src="assets/fig/ic-giftcards.svg" alt=""></span>Gift cards</div>
@@ -320,13 +321,13 @@
         <div class="col"><div class="bt"><h4 id="cardTitle">Give 3€, Get 3€</h4><p id="cardSub">+ 10% of their cash back for a year</p></div>
         <button class="cta" id="cardCta">Share the love</button></div>
       </div></div>
-      <div class="slider" data-place="badge bullet"><img src="assets/fig/slider-sfr.png" alt="Red by SFR: up to 30% off plus 8.3% cash back"></div>
-      <div class="promo" data-place="badge"><img src="assets/fig/promo-bullet.png" alt="30% off + 60 € cash back"></div>
+      <div class="slider" data-place="badge bullet" data-nr><img src="assets/fig/slider-sfr.png" alt="Red by SFR: up to 30% off plus 8.3% cash back"></div>
+      <div class="promo" data-place="badge" data-nr><img src="assets/fig/promo-bullet.png" alt="30% off + 60 € cash back"></div>
       <button class="bullet" data-place="bullet" id="bullet" onclick="go(friends>=20?'lvl':'share')" aria-label="Joko Club"><div class="bx">
         <div class="art" id="bulletArt"></div>
         <div class="bt"><h4 id="bulletTitle">Give 3€, Get 3€</h4><p id="bulletSub"><b>+ 10%</b> of their cash back for a year</p></div>
       </div></button>
-      <div class="sec"><h2>Boosted</h2><div class="sl"><img src="assets/boosted.png" alt="Boosted offers: H&amp;M 10% cash back"></div></div>
+      <div class="sec" data-nr><h2>Boosted</h2><div class="sl"><img src="assets/boosted.png" alt="Boosted offers: H&amp;M 10% cash back"></div></div>
     </div>
   </section>
 
@@ -340,13 +341,13 @@
         <div class="txt"><h2>Fabien Levrey</h2><p class="since">Member since 2012</p>
           <div class="lvlrow"><span class="pp"><img src="assets/fig/ic-bolt12.svg" alt=""><span id="profPill">Joko Level 1</span></span><span id="profLine"></span></div></div>
       </div>
-      <div class="blk"><h5>Finance</h5><div class="rows"><div class="li"><img src="assets/fig/pi-earn.svg" alt=""><span>Earnings history</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div><div class="li"><img src="assets/fig/pi-bank.svg" alt=""><span>Manager bank connections</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div><div class="li"><img src="assets/fig/pi-budget.svg" alt=""><span>Budget analysis</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div><div class="li"><img src="assets/fig/pi-pay.svg" alt=""><span>Payment methods</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div></div></div>
+      <div class="blk"><h5>Finance</h5><div class="rows"><div class="li" data-nr><img src="assets/fig/pi-earn.svg" alt=""><span>Earnings history</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div><div class="li" data-nr><img src="assets/fig/pi-bank.svg" alt=""><span>Manager bank connections</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div><div class="li" data-nr><img src="assets/fig/pi-budget.svg" alt=""><span>Budget analysis</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div><div class="li" data-nr><img src="assets/fig/pi-pay.svg" alt=""><span>Payment methods</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div></div></div>
       <div class="blk"><h5>Joko Club</h5><div class="rows"><button class="li" onclick="go(friends>=20?'lvl':'share')"><img src="assets/fig/pi-share.svg" alt=""><span>Share the love</span><span class="end"><img id="profAlert" src="assets/fig/pi-warn.svg" alt=""><img id="profHeart" src="assets/fig/pi-heart.svg" alt=""><img src="assets/fig/ic-chev.svg" alt=""></span></button><button class="li" id="profFriends" onclick="go('share')"><img src="assets/fig/pi-friends.svg" alt=""><span>Friends you invited</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></button></div></div>
-      <div class="blk"><h5>General settings</h5><div class="rows"><div class="li"><img src="assets/fig/pi-user.svg" alt=""><span>User information</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div><div class="li"><img src="assets/fig/pi-account.svg" alt=""><span>Account</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div></div></div>
-      <div class="blk"><h5>Assistance</h5><div class="rows"><div class="li"><img src="assets/fig/pi-help.svg" alt=""><span>Get help</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div></div></div>
-      <div class="blk"><h5>Legal</h5><div class="rows"><div class="li"><img src="assets/fig/pi-terms.svg" alt=""><span>Terms of Service</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div><div class="li"><img src="assets/fig/pi-privacy.svg" alt=""><span>Privacy Policy</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div></div></div>
-      <div class="blk bare"><div class="rows"><div class="li"><img src="assets/fig/pi-dev.svg" alt=""><span>Developer settings</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div></div></div>
-      <div class="blk bare"><div class="rows"><div class="li"><img src="assets/fig/pi-logout.svg" alt=""><span>Logout</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div></div></div>
+      <div class="blk"><h5>General settings</h5><div class="rows"><div class="li" data-nr><img src="assets/fig/pi-user.svg" alt=""><span>User information</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div><div class="li" data-nr><img src="assets/fig/pi-account.svg" alt=""><span>Account</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div></div></div>
+      <div class="blk"><h5>Assistance</h5><div class="rows"><div class="li" data-nr><img src="assets/fig/pi-help.svg" alt=""><span>Get help</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div></div></div>
+      <div class="blk"><h5>Legal</h5><div class="rows"><div class="li" data-nr><img src="assets/fig/pi-terms.svg" alt=""><span>Terms of Service</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div><div class="li" data-nr><img src="assets/fig/pi-privacy.svg" alt=""><span>Privacy Policy</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div></div></div>
+      <div class="blk bare"><div class="rows"><div class="li" data-nr><img src="assets/fig/pi-dev.svg" alt=""><span>Developer settings</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div></div></div>
+      <div class="blk bare"><div class="rows"><div class="li" data-nr><img src="assets/fig/pi-logout.svg" alt=""><span>Logout</span><span class="end"><img src="assets/fig/ic-chev.svg" alt=""></span></div></div></div>
       <div class="ver">Version</div>
     </div>
     <div class="botbar"><div class="hi"></div></div>
@@ -392,7 +393,7 @@
           <div class="step"><span class="lead"><img src="assets/fig/ic-gift.svg" alt=""></span><div><b>You both get 3 €</b><span>And then you get 10% of their cash back for a year.</span></div></div>
         </div>
       </div>
-      <div class="terms"><b>Specific terms</b>Your friend needs to connect an eligible bank and earn 5 € of cashback within 90 days. <a href="#" onclick="return false">Read more</a></div>
+      <div class="terms"><b>Specific terms</b>Your friend needs to connect an eligible bank and earn 5 € of cashback within 90 days. <a href="#" onclick="nr();return false">Read more</a></div>
     </div>
     <div class="actions">
       <div class="sticky">
@@ -529,7 +530,7 @@ function render(animateIndex){
   $('count').textContent = friends;
   heartsEl.classList.toggle('off', friends===0);
   $('cardBtn').textContent = friends===0 ? 'Invite first friend' : 'Invite my contacts';
-  $('cardBtn').onclick = friends===0 ? ()=>openSheet('shareSheet') : ()=>toast('Contacts would open here');
+  $('cardBtn').onclick = friends===0 ? ()=>openSheet('shareSheet') : nr;
   // value block
   const prog = friends>0;
   $('valDefault').classList.toggle('hidden', prog);
@@ -540,7 +541,7 @@ function render(animateIndex){
   $('primary').textContent = friends>=20 ? 'See Level 2' : prog ? 'Invite a friend' : 'Invite first friend';
   $('primary').onclick = friends>=20 ? ()=>go('lvl') : ()=>openSheet('shareSheet');
   $('secondary').textContent = prog ? 'My referrals' : 'Invite my contacts';
-  $('secondary').onclick = prog ? ()=>toast(friends+' friend'+(friends>1?'s':'')+' joined · status per friend') : ()=>toast('Contacts would open here');
+  $('secondary').onclick = prog ? ()=>toast(friends+' friend'+(friends>1?'s':'')+' joined · status per friend') : nr;
   // home chip + card + bullet
   const left=20-friends, more=`${left} more chance${left>1?'s':''}`;
   setChip(friends===0 ? 'Give 3€, Get 3€' : fmt(EARN(friends))+' € earned');
@@ -590,6 +591,9 @@ function place(el, cls, z, instant){
   el.style.zIndex = z; el.inert = !!cls;
   if (instant){ void el.offsetWidth; el.style.transition=''; }
 }
+const NR='💔 Not part of the redesign';
+function nr(){ toast(NR); }
+document.addEventListener('click', e=>{ if (e.target.closest('#phone [data-nr]')) nr(); });
 function toggleQR(on){
   const h=document.querySelector('#share .hero'); on = on===undefined ? !h.classList.contains('qr') : on;
   h.classList.toggle('qr',on); $('qrBtn').classList.toggle('on',on); $('qrBtn').setAttribute('aria-pressed',on);
