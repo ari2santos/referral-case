@@ -231,10 +231,10 @@
   .lvl{background:#66e86b}
   .lvl-col{position:absolute;left:50%;top:calc(var(--hd) + (var(--ph,812px) - var(--hd) - 103px)/2);transform:translate(-50%,-50%);width:343px;display:flex;flex-direction:column;gap:24px;align-items:center}
   .lvl{--hd:103px;--sh:clamp(150px, calc(var(--ph,812px) - var(--hd) - 390px), 328px)}
-  .standalone .lvl{--hd:calc(env(safe-area-inset-top, 20px) + 86px)}
+  .standalone .lvl{--hd:calc(env(safe-area-inset-top, 20px) + 98px)}
   /* the header is (status bar + 30px) - 47px taller in the app: grow the hero and move its title down by that much */
-  .standalone .hero{height:calc(445px + env(safe-area-inset-top, 20px) - 17px)}
-  .standalone .h-title{top:calc(111px + env(safe-area-inset-top, 20px) - 17px)}
+  .standalone .hero{height:calc(445px + env(safe-area-inset-top, 20px) - 5px)}
+  .standalone .h-title{top:calc(111px + env(safe-area-inset-top, 20px) - 5px)}
   /* Figma: 375×328 image box; on screens shorter than the 812px frame it scales down so nothing runs under the button */
   .stage{position:relative;width:calc(var(--sh) * 375 / 328);height:var(--sh);flex:none;overflow:hidden}
   /* The plant is three layers cut from the Figma image: the pot shows first, the stem and leaves grow out of the
@@ -330,9 +330,10 @@
   }
   /* Added to the Home Screen: the status bar is transparent (black-translucent), so each screen's own colour runs
      under it. The fake status bar and home indicator go; the band = the real status bar's height + 30px for the pill. */
-  .standalone .sb{height:calc(env(safe-area-inset-top, 20px) + 30px)}
+  .standalone .sb{height:calc(env(safe-area-inset-top, 20px) + 42px)}
   .standalone .sb > *{display:none}
-  .standalone .ctl{top:calc(env(safe-area-inset-top, 20px) + 2px);height:26px}
+  /* 12px clear of the status bar: iOS smears whatever touches it into a blur */
+  .standalone .ctl{top:calc(env(safe-area-inset-top, 20px) + 12px);height:26px}
   .standalone .hi::after{display:none}
 </style>
 </head>
