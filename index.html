@@ -238,7 +238,7 @@
   /* ---------- Level 2 (Figma 25:32352) ---------- */
   .lvl{background:#66e86b}
   .lvl-col{position:absolute;left:50%;top:calc(var(--hd) + (var(--ph,812px) - var(--hd) - var(--bb))/2);transform:translate(-50%,-50%);width:343px;display:flex;flex-direction:column;gap:24px;align-items:center}
-  .lvl{--hd:103px;--bb:103px;--sh:clamp(150px, calc(var(--ph,812px) - var(--hd) - var(--bb) - 287px), 328px)}
+  .lvl{--hd:103px;--bb:103px;--sh:clamp(150px, calc(var(--ph,812px) - var(--hd) - var(--bb) - 331px), 328px)}
   .standalone .lvl{--hd:calc(env(safe-area-inset-top, 0px) + 98px)}
   /* the header is (status bar + 30px) - 47px taller in the app: grow the hero and move its title down by that much */
   .standalone .hero{height:calc(445px + env(safe-area-inset-top, 0px) - 5px)}
@@ -250,9 +250,10 @@
   .stage img{position:absolute;left:0;top:-7.64%;width:100%;height:114.33%;opacity:0}
   .stage .sprout{transform-origin:49.7% 59.5%;transform:scale(.4,0)}
   .stage .coin{transform-origin:49.7% 40%;transform:scale(0)}
-  .lvl.play .stage .pot{animation:potIn .25s var(--ease-out) forwards}
-  .lvl.play .stage .sprout{animation:grown .45s .15s cubic-bezier(.22,1,.36,1) forwards}
-  .lvl.play .stage .coin{animation:grown .3s .5s cubic-bezier(.22,1,.36,1) forwards}
+  /* Three equal steps, one after the other: pot, then leaves, then coin */
+  .lvl.play .stage .pot{animation:potIn .3s var(--ease-out) forwards}
+  .lvl.play .stage .sprout{animation:grown .3s .3s cubic-bezier(.22,1,.36,1) forwards}
+  .lvl.play .stage .coin{animation:grown .3s .6s cubic-bezier(.22,1,.36,1) forwards}
   @keyframes potIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   @keyframes grown{from{opacity:1}to{opacity:1;transform:none}}
   .pill.l2{opacity:0}
@@ -263,13 +264,20 @@
   .lvl-t .b{font-family:var(--display);font-weight:700;font-size:40px;letter-spacing:-.8px}
   .lvl-t .c{font-weight:600;font-size:18px}
   /* Plant → badge → "you've earned" → amount counts up (JS) → "and unlocked" → CTA */
-  .lvl.play .pill.l2{animation:rise .4s .8s var(--ease-out) forwards}
-  .lvl.play .lvl-t .a{animation:rise .4s 1.05s var(--ease-out) forwards}
-  .lvl.play .lvl-t .b{animation:rise .3s 1.3s var(--ease-out) forwards}
+  /* Once everything is in (3.05s), the pill keeps shimmering: its fill pulses and a glint sweeps across */
+  .pill.l2{position:relative;overflow:hidden}
+  .pill.l2::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
+  .lvl.play .pill.l2{animation:rise .4s .9s var(--ease-out) forwards, pillPulse 2.4s 3.05s ease-in-out infinite}
+  .lvl.play .pill.l2::after{animation:pillGlint 2.4s 3.05s ease-in-out infinite}
+  @keyframes pillPulse{0%,100%{background-color:#d7ffe0}50%{background-color:#f4fff6}}
+  @keyframes pillGlint{0%{transform:translateX(-120%)}45%,100%{transform:translateX(120%)}}
+  @media (prefers-reduced-motion:reduce){.lvl.play .pill.l2{animation:rise .01ms forwards!important}.lvl.play .pill.l2::after{animation:none!important}}
+  .lvl.play .lvl-t .a{animation:rise .4s 1.15s var(--ease-out) forwards}
+  .lvl.play .lvl-t .b{animation:rise .3s 1.4s var(--ease-out) forwards}
   .lvl-t .b{font-variant-numeric:tabular-nums}
-  .lvl.play .lvl-t .c{animation:rise .4s 2.3s var(--ease-out) forwards}
+  .lvl.play .lvl-t .c{animation:rise .4s 2.4s var(--ease-out) forwards}
   .lvl-btn{position:absolute;left:16px;width:343px;bottom:59px;opacity:0}
-  .lvl.play .lvl-btn{animation:rise .4s 2.55s var(--ease-out) forwards}
+  .lvl.play .lvl-btn{animation:rise .4s 2.65s var(--ease-out) forwards}
   @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
   /* ---------- Overlays ---------- */
@@ -685,7 +693,18 @@ function toggleDiag(){
 // the top half and its bottom colour on the bottom half.
 function setTheme(){
   const c=TOP_COLOR[cur]||'#ffffff', b=BOTTOM_COLOR[cur]||'#ffffff';
-  document.querySelector('meta[name=theme-color]').setAttribute('content', c);
+  // Replace the tag rather than edit it: the iOS Home Screen app colours its status bar from theme-color and
+  // may only pick up a newly inserted tag.
+  const old=document.querySelector('meta[name=theme-color]');
+  if (old.getAttribute('content')!==c){ const m2=document.createElement('meta'); m2.name='theme-color'; m2.content=c; old.replaceWith(m2); }
+  // iOS 26 Home Screen app: the status bar takes its colour from the top of the page and only re-samples when a
+  // fixed layer at the top appears, so swap in a fresh strip in the screen's colour on every screen change.
+  const prev=$('sbStrip'); if (prev) prev.remove();
+  if (document.documentElement.classList.contains('standalone') && matchMedia('(max-width:500px)').matches){
+    const strip=document.createElement('div'); strip.id='sbStrip';
+    strip.style.cssText='position:fixed;left:0;right:0;top:0;height:10px;z-index:59;pointer-events:none;background:'+c;
+    document.body.appendChild(strip);
+  }
   const m=matchMedia('(max-width:500px)').matches;
   // Solid, not a gradient: WebKit paints the strip it leaves below the page in the root's solid background
   // colour, and a gradient fell back to white there.
@@ -713,7 +732,7 @@ function fitPhone(){
   if (/CriOS/.test(navigator.userAgent) && !app) vh -= 56;
   r.setProperty('--z', z); r.setProperty('--ph', (vh/z)+'px');
 }
-addEventListener('orientationchange', ()=>setTimeout(fitPhone,300)); addEventListener('pageshow', fitPhone); addEventListener('load', ()=>{ fitPhone(); setTimeout(fitPhone,500); });
+addEventListener('orientationchange', ()=>setTimeout(fitPhone,300)); addEventListener('pageshow', fitPhone); addEventListener('load', ()=>{ fitPhone(); setTimeout(fitPhone,500); setTheme(); });
 function openCtl(on){ document.body.classList.toggle('ctl-open', on); }
 // After a choice in the sheet, let the change show, then close it.
 document.querySelector('.panel').addEventListener('click', e=>{ if (e.target.closest('.placement button') && document.body.classList.contains('ctl-open')) setTimeout(()=>openCtl(false), 350); });
@@ -755,10 +774,10 @@ function back(){
 let countRun=0;
 function playLevel(){
   const l=$('lvl'); l.classList.remove('play'); void l.offsetWidth; l.classList.add('play');
-  countUp($('lvlAmt'), 49.89, 1300, 900);
+  countUpLvl($('lvlAmt'), 49.89, 1400, 900);
 }
 // Counts the amount up from 0 while it rises in, easing out so it settles on the final number.
-function countUp(el, to, delay, dur){
+function countUpLvl(el, to, delay, dur){
   const run=++countRun, show=v=>{ el.textContent=v.toFixed(2).replace('.',',')+' €'; };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches){ show(to); return; }
   show(0);
