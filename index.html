@@ -346,6 +346,8 @@
   /* 30px clear of the status bar: iOS 26 blurs content near the top edge, which smeared the pill at 12px */
   .standalone .ctl{top:calc(env(safe-area-inset-top, 20px) + 30px);height:26px}
   .standalone .hi::after{display:none}
+  #topband{display:none}
+  @media (max-width:500px){.standalone #topband{display:block;position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top, 0px);z-index:60;pointer-events:none}}
   .clipb .hi{height:8px}
   .clipb .lvl-btn{bottom:16px}
   .clipb .lvl{--bb:60px}
@@ -353,6 +355,7 @@
 </head>
 <body>
 
+<div id="topband"></div>
 <div class="phone" id="phone">
 
   <!-- ===== HOME ===== -->
@@ -644,7 +647,28 @@ function place(el, cls, z, instant){
   if (instant){ void el.offsetWidth; el.style.transition=''; }
 }
 const TOP_COLOR={home:'#ffffff', profile:'#000000', share:'#0e629b', lvl:'#66e86b'};
-function setTheme(){ const c=TOP_COLOR[cur]||'#ffffff'; document.querySelector('meta[name=theme-color]').setAttribute('content', c); const bg=matchMedia('(max-width:500px)').matches ? c : ''; document.documentElement.style.background=bg; document.body.style.background=bg; }
+const BOTTOM_COLOR={lvl:'#66e86b'};
+// On phones the page behind the prototype shows above and below it, so paint it in the screen's top colour on
+// the top half and its bottom colour on the bottom half.
+function setTheme(){
+  const c=TOP_COLOR[cur]||'#ffffff', b=BOTTOM_COLOR[cur]||'#ffffff';
+  document.querySelector('meta[name=theme-color]').setAttribute('content', c);
+  const m=matchMedia('(max-width:500px)').matches;
+  document.documentElement.style.background = m ? `linear-gradient(${c} 50%, ${b} 50%)` : '';
+  document.body.style.background = m ? 'transparent' : '';
+  setBand();
+}
+// Home Screen app: iOS 26 blurs whatever scrolls under the status bar. A solid band in the colour of what is
+// underneath sits there instead, so the blur has nothing to smear.
+const BAND_UNTIL={share:'#share .hero', profile:'#profile .shape'};
+function setBand(){
+  const band=$('topband'); if(!band) return;
+  const top=TOP_COLOR[cur]||'#ffffff', el=BAND_UNTIL[cur] && document.querySelector(BAND_UNTIL[cur]);
+  const under = el && el.getBoundingClientRect().bottom <= band.getBoundingClientRect().height ? '#ffffff' : top;
+  band.style.background=under;
+}
+document.querySelectorAll('.screen').forEach(s=>s.addEventListener('scroll', ()=>{ if(s.id===cur) setBand(); }, {passive:true}));
+let appVh=Infinity;
 function fitPhone(){
   const r=document.documentElement.style;
   if (!matchMedia('(max-width:500px)').matches){ ['--z','--ph'].forEach(v=>r.removeProperty(v)); openCtl(false); return; }
@@ -668,6 +692,9 @@ function fitPhone(){
   // past that edge, so sizing to screen.height cut the bottom CTAs off. Fit inside the reported height instead;
   // the page background (same colour as the screen) fills the strip below.
   let vh = Math.min(...hs.filter(h=>h>0));
+  // After the first scroll iOS starts reporting the full screen height, but still doesn't draw past the first
+  // edge, so the bottom CTAs dropped out of view again. In the app, never grow past the first height seen.
+  if (app){ appVh=Math.min(appVh, vh); vh=appVh; }
   // That strip already covers the home indicator, so drop the extra bottom safe-area spacing there.
   document.documentElement.classList.toggle('clipb', app && screen.height - vh > 30);
   // Chrome on iPhone (in the browser, not the Home Screen app) reports a stale viewport until the first scroll,
