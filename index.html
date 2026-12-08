@@ -530,7 +530,7 @@ function render(animateIndex){
   $('count').textContent = friends;
   heartsEl.classList.toggle('off', friends===0);
   $('cardBtn').textContent = friends===0 ? 'Invite first friend' : 'Invite my contacts';
-  $('cardBtn').onclick = friends===0 ? ()=>openSheet('shareSheet') : nr;
+  $('cardBtn').onclick = nr;
   // value block
   const prog = friends>0;
   $('valDefault').classList.toggle('hidden', prog);
@@ -539,7 +539,7 @@ function render(animateIndex){
   else $('chancesLine').innerHTML='<span id="chances">'+(20-friends)+'</span> more chance'+(20-friends>1?'s':'')+' to share the love';
   // buttons
   $('primary').textContent = friends>=20 ? 'See Level 2' : prog ? 'Invite a friend' : 'Invite first friend';
-  $('primary').onclick = friends>=20 ? ()=>go('lvl') : ()=>openSheet('shareSheet');
+  $('primary').onclick = friends>=20 ? ()=>go('lvl') : nr;
   $('secondary').textContent = prog ? 'My referrals' : 'Invite my contacts';
   $('secondary').onclick = nr;
   // home chip + card + bullet
