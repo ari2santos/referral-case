@@ -95,6 +95,8 @@
   .avs{border:1px solid #66e86b;padding:4px;border-radius:25.357px;width:38px;height:38px}
   .art > *{animation:coinIn .6s var(--spring) both}
   [data-nr]{cursor:pointer}
+  /* The badge's shadow lives in CSS: an SVG filter makes Safari rasterise the logo at 1x, so it looked blurry */
+  .art .jlogo{filter:drop-shadow(0 .672px 3.36px rgba(0,0,0,.1))}
   @keyframes coinIn{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
   button.avatar{cursor:pointer}
   [data-place]:not(.show){display:none}
@@ -519,8 +521,10 @@ for (let i=0;i<20;i++){ const d=document.createElement('span'); d.className='h';
 
 const AV = (cls,src,l,t)=>`<span class="${cls}" style="left:${l}px;top:${t}px"><img src="assets/fig/${src}" alt=""></span>`;
 const COIN = (l,t,w,h,r)=>`<img class="coin" src="assets/fig/coin-heart.png" style="left:${l}px;top:${t}px;width:${w}px;height:${h}px;transform:rotate(${r}deg);object-fit:cover" alt="">`;
-const LOGO = (l,t,sz,file)=>`<img src="assets/fig/${file}" style="left:${l-sz*.2}px;top:${t-sz*.18}px;width:${sz*1.4}px;height:${sz*1.4}px" alt="">`;
+const LOGO = (l,t,sz,file)=>`<img class="jlogo" src="assets/fig/${file}" style="left:${l-sz*.2}px;top:${t-sz*.18}px;width:${sz*1.4}px;height:${sz*1.4}px" alt="">`;
 const PLANT = (l,t,sz)=>`<img class="plant" src="assets/fig/plant-lvl2.png" style="left:${l}px;top:${t}px;width:${sz}px;height:${sz}px" alt="">`;
+// Once an art bubble has popped in, drop its animation so Safari repaints it sharp instead of keeping the scaled-up layer.
+document.addEventListener('animationend', e=>{ if (e.target.matches && e.target.matches('.art > *')) e.target.style.animation='none'; });
 function renderCardArt(){
   // content card (Figma 20:7976 / 23:11619 / 23:14490)
   $('cardArt').innerHTML = friends===0
