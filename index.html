@@ -471,15 +471,15 @@
   <p class="sub">Tap through the phone, or jump to a moment here. Each step shows one decision from the case.</p>
   <p class="lbl">Home placement</p>
   <div class="placement" id="placement"><button data-p="badge">Badge</button><button data-p="bullet">Bullet</button><button data-p="card" class="on">Content card</button></div>
+  <p class="lbl">State</p>
+  <div class="placement" id="stateSel"><button data-st="0" class="on">Default</button><button data-st="11">Progress</button><button data-st="20">Level 2</button></div>
   <ol id="steps">
     <li><button data-s="0"><span class="n">1</span><div><b>Home: the gift, where people already are</b><span>Two-sided value first, one button. Joko's logo among the friends marks it as Joko's own.</span></div></button></li>
     <li><button data-s="7"><span class="n">P</span><div><b>Profile: one Joko Club row</b><span>Two rows merged into one. "Friends you invited" appears only once there are friends.</span></div></button></li>
     <li><button data-s="1"><span class="n">2</span><div><b>Sharing page</b><span>Emotion, value, progress, how it works, then one line of terms. One main button.</span></div></button></li>
     <li><button data-s="2"><span class="n">3</span><div><b>One-tap share</b><span>A personal, editable message with a link that applies the code. QR when you're together.</span></div></button></li>
     <li><button data-s="3"><span class="n">4</span><div><b>A friend joins: a heart fills</b><span>Craft moment 1. The count, the € earned and the Home chip update together.</span></div></button></li>
-    <li><button data-s="4"><span class="n">5</span><div><b>19 friends in</b><span>"Chances left", not "distance to go".</span></div></button></li>
-    <li><button data-s="5"><span class="n">6</span><div><b>The 20th friend: Level 2 grows</b><span>Craft moment 2. The cap becomes a door, not a greyed-out button.</span></div></button></li>
-    <li><button data-s="6"><span class="n">↺</span><div><b>Reset</b><span>Back to a new member.</span></div></button></li>
+    <li><button data-s="5"><span class="n">5</span><div><b>The 20th friend: Level 2 grows</b><span>Craft moment 2. The cap becomes a door, not a greyed-out button.</span></div></button></li>
   </ol>
   <p class="note">Prototype only: the display font is a Wallop trial, and the cap of 20 comes from Joko's help center. Level 2's contents are a teaser.</p>
 </aside>
@@ -523,6 +523,7 @@ function renderCardArt(){
 }
 
 function render(animateIndex){
+  if (typeof syncState==='function') syncState();
   // hearts
   [...heartsEl.children].forEach((h,i)=>{
     const on = i<friends;
@@ -665,23 +666,29 @@ function drawQR(){
 const stepsEl=[...document.querySelectorAll('#steps button')];
 let curStep=0;
 let jumping=false;
-function autoStep(){ if(jumping) return; curStep = cur==='home'?0 : cur==='profile'?7 : cur==='lvl'?5 : friends===0?1 : friends>=19?4 : 3; markStep(); }
+function autoStep(){ if(jumping) return; curStep = cur==='home'?0 : cur==='profile'?7 : cur==='lvl'?5 : friends===0?1 : 3; markStep(); }
 function markStep(){ stepsEl.forEach(b=>b.classList.toggle('cur', +b.dataset.s===curStep)); }
 stepsEl.forEach(b=>b.onclick=()=>jump(+b.dataset.s));
 function reset(){ friends=0; render(); closeSheets(); hidePush(); }
+function syncState(){ const st = friends===0?0 : friends>=20?20 : 11; document.querySelectorAll('#stateSel button').forEach(b=>b.classList.toggle('on', +b.dataset.st===st)); }
+function setState(n){
+  friends=n; render(); closeSheets(); hidePush();
+  if (n>0) $('earned').textContent=fmt(EARN(n));
+  if (cur==='lvl' && n<20) go('share');
+  autoStep();
+}
+document.querySelectorAll('#stateSel button').forEach(b=>b.onclick=()=>setState(+b.dataset.st));
 function jump(s){
   jumping=true; stack = cur==='home' ? ['home'] : ['home',cur];
   switch(s){
-    case 0: reset(); go('home'); break;
-    case 1: if(friends>=20) reset(); go('share'); break;
-    case 2: if(friends>=20) reset(); go('share'); setTimeout(()=>openSheet('shareSheet'),400); break;
+    case 0: closeSheets(); hidePush(); go('home'); break;
+    case 1: closeSheets(); go('share'); break;
+    case 2: go('share'); setTimeout(()=>openSheet('shareSheet'),400); break;
     case 3: if(friends>=19) reset(); go('share'); setTimeout(()=>friendJoins(),400); break;
-    case 4: reset(); friends=19; render(); $('earned').textContent=fmt(EARN(19)); go('share'); break;
     case 5: if(friends<19){ friends=19; render(); $('earned').textContent=fmt(EARN(19)); } go('share'); setTimeout(()=>friendJoins(),500); break;
-    case 6: reset(); go('home'); break;
     case 7: go('profile'); break;
   }
-  jumping=false; curStep = s===6 ? 0 : s; markStep();
+  jumping=false; curStep = s; markStep();
 }
 setPlacement('card'); render(); markStep();
 </script>
