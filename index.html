@@ -629,9 +629,16 @@ function place(el, cls, z, instant){
 function fitPhone(){
   const r=document.documentElement.style;
   if (!matchMedia('(max-width:500px)').matches){ ['--z','--ph'].forEach(v=>r.removeProperty(v)); openCtl(false); return; }
-  const vw=document.documentElement.clientWidth, vh=(window.visualViewport?visualViewport.height:innerHeight), z=vw/375;
+  // Take the smallest height any API reports: in a Home Screen app iOS can count the status bar in
+  // innerHeight, which pushed the bottom of the phone (the sticky CTAs) off screen.
+  let probe=document.getElementById('vhProbe');
+  if (!probe){ probe=document.createElement('div'); probe.id='vhProbe'; probe.style.cssText='position:fixed;top:0;bottom:0;left:0;width:0;visibility:hidden;pointer-events:none'; document.body.appendChild(probe); }
+  const hs=[innerHeight, document.documentElement.clientHeight, probe.getBoundingClientRect().height];
+  if (window.visualViewport) hs.push(visualViewport.height);
+  const vw=document.documentElement.clientWidth, vh=Math.min(...hs.filter(h=>h>0)), z=vw/375;
   r.setProperty('--z', z); r.setProperty('--ph', (vh/z)+'px');
 }
+addEventListener('orientationchange', ()=>setTimeout(fitPhone,300)); addEventListener('pageshow', fitPhone); addEventListener('load', ()=>{ fitPhone(); setTimeout(fitPhone,500); });
 function openCtl(on){ document.body.classList.toggle('ctl-open', on); }
 // After a choice in the sheet, let the change show, then close it.
 document.querySelector('.panel').addEventListener('click', e=>{ if (e.target.closest('.placement button') && document.body.classList.contains('ctl-open')) setTimeout(()=>openCtl(false), 350); });
