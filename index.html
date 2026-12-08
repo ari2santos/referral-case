@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Welcome to the Joko Club</title>
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Joko Club">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#ffffff">
 <script>if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) document.documentElement.classList.add('standalone');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -229,7 +229,7 @@
   .lvl{background:#66e86b}
   .lvl-col{position:absolute;left:50%;top:calc(var(--hd) + (var(--ph,812px) - var(--hd) - 103px)/2);transform:translate(-50%,-50%);width:343px;display:flex;flex-direction:column;gap:24px;align-items:center}
   .lvl{--hd:103px;--sh:clamp(160px, calc(var(--ph,812px) - 470px), 328px)}
-  .standalone .lvl{--hd:86px}
+  .standalone .lvl{--hd:calc(env(safe-area-inset-top, 20px) + 86px)}
   /* Figma: 375×328 image box; on screens shorter than the 812px frame it scales down so nothing runs under the button */
   .stage{position:relative;width:calc(var(--sh) * 375 / 328);height:var(--sh);flex:none;overflow:hidden}
   .stage img{position:absolute;left:0;top:-7.64%;width:100%;height:114.33%;transform:scale(.2);transform-origin:50% 80%;opacity:0}
@@ -316,11 +316,11 @@
     body.ctl-open .panel{transform:none}
     body.ctl-open .ctl-scrim{opacity:1;pointer-events:auto}
   }
-  /* Added to the Home Screen: the real status bar and home indicator take over, so the fake ones go.
-     The status-bar band shrinks to just hold the pill. */
-  .standalone .sb{height:30px}
+  /* Added to the Home Screen: the status bar is transparent (black-translucent), so each screen's own colour runs
+     under it. The fake status bar and home indicator go; the band = the real status bar's height + 30px for the pill. */
+  .standalone .sb{height:calc(env(safe-area-inset-top, 20px) + 30px)}
   .standalone .sb > *{display:none}
-  .standalone .ctl{top:2px;height:26px}
+  .standalone .ctl{top:calc(env(safe-area-inset-top, 20px) + 2px);height:26px}
   .standalone .hi::after{display:none}
 </style>
 </head>
