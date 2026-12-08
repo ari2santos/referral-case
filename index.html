@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Welcome to the Joko Club</title>
 <meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Joko Club">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<script>if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) document.documentElement.classList.add('standalone');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -289,18 +298,31 @@
   .panel li span{font-size:12.5px;color:#aaa;line-height:1.4}
   .panel .note{font-size:12px;color:#888;margin-top:18px;line-height:1.5}
   @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-  /* Mobile: controls on top; below them the 375px design is scaled to the device width and cropped to the
-     rest of the screen, like a real phone. Sizes come from fitPhone() in px (no zoom/dvh, which vary by browser). */
+  /* Floating prototype controls (mobile only): a pill in the status-bar notch area opens the panel as a sheet */
+  .ctl{display:none;position:absolute;left:50%;top:9px;transform:translateX(-50%);z-index:40;height:30px;padding:0 12px 0 10px;border-radius:999px;background:#000;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);align-items:center;gap:6px;font:600 12px/1 var(--text);letter-spacing:.01em}
+  .ctl svg{width:14px;height:14px}
+  .ctl-scrim{display:none}
+  /* Mobile: the 375px design is scaled to the device width and fills the screen, like a real phone.
+     Sizes come from fitPhone() in px (no zoom/dvh, which vary by browser). */
   @media (max-width:500px){
-    html,body{height:100%;overflow:hidden}
+    html,body{height:100%;overflow:hidden;background:#fff}
     body{display:block;padding:0;min-height:0}
-    .panel{width:auto;height:auto;padding:12px 16px 10px}
-    .panel h1{font-size:20px;margin-bottom:8px}
-    .panel .sub{display:none}
-    .panel .placement{margin-bottom:8px}
-    .panel .placement button{padding:7px 4px}
-    .phone{position:fixed;left:0;top:var(--top,0px);height:var(--ph,812px);transform:scale(var(--z,1));transform-origin:0 0;border-radius:0;box-shadow:none}
+    .phone{position:fixed;left:0;top:0;height:var(--ph,812px);transform:scale(var(--z,1));transform-origin:0 0;border-radius:0;box-shadow:none}
+    .ctl{display:flex}
+    .ctl-scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:55}
+    .panel{position:fixed;left:0;right:0;bottom:0;z-index:60;width:auto;height:auto;background:#1c1c1c;border-radius:20px 20px 0 0;padding:22px 16px calc(14px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .4s var(--ease-out)}
+    .panel::before{content:'';position:absolute;top:8px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:9px;background:#555}
+    .panel h1{font-size:20px;margin-bottom:4px}
+    .panel .sub{margin:0 0 16px;font-size:13px}
+    body.ctl-open .panel{transform:none}
+    body.ctl-open .ctl-scrim{opacity:1;pointer-events:auto}
   }
+  /* Added to the Home Screen: the real status bar and home indicator take over, so the fake ones go.
+     The status-bar band shrinks to just hold the pill. */
+  .standalone .sb{height:30px}
+  .standalone .sb > *{display:none}
+  .standalone .ctl{top:2px;height:26px}
+  .standalone .hi::after{display:none}
 </style>
 </head>
 <body>
@@ -476,10 +498,12 @@
     <div><div style="display:flex"><b>Joko</b><small>now</small></div><p id="pushText">Léa joined with your link 💚 You both get 3 € once she earns her first 5 €.</p></div>
   </div>
   <div class="toast" id="toast"></div>
+  <button class="ctl" id="ctlBtn" onclick="openCtl(true)" aria-label="Prototype controls"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4.5h7M13 4.5h1M2 11.5h1M7 11.5h7"/><circle cx="11" cy="4.5" r="1.8"/><circle cx="5" cy="11.5" r="1.8"/></svg>Prototype</button>
 </div>
 
 <!-- ===== Side panel ===== -->
-<aside class="panel">
+<div class="ctl-scrim" onclick="openCtl(false)"></div>
+<aside class="panel" aria-label="Prototype controls">
   <h1>Welcome to the Joko Club</h1>
   <p class="sub">Tap through the phone. Switch the Home placement and the state here.</p>
   <p class="lbl">Home placement</p>
@@ -605,11 +629,13 @@ function place(el, cls, z, instant){
 }
 function fitPhone(){
   const r=document.documentElement.style;
-  if (!matchMedia('(max-width:500px)').matches){ ['--z','--ph','--top'].forEach(v=>r.removeProperty(v)); return; }
-  const vw=document.documentElement.clientWidth, vh=(window.visualViewport?visualViewport.height:innerHeight);
-  const top=document.querySelector('.panel').getBoundingClientRect().height, z=vw/375;
-  r.setProperty('--z', z); r.setProperty('--top', top+'px'); r.setProperty('--ph', ((vh-top)/z)+'px');
+  if (!matchMedia('(max-width:500px)').matches){ ['--z','--ph'].forEach(v=>r.removeProperty(v)); openCtl(false); return; }
+  const vw=document.documentElement.clientWidth, vh=(window.visualViewport?visualViewport.height:innerHeight), z=vw/375;
+  r.setProperty('--z', z); r.setProperty('--ph', (vh/z)+'px');
 }
+function openCtl(on){ document.body.classList.toggle('ctl-open', on); }
+// After a choice in the sheet, let the change show, then close it.
+document.querySelector('.panel').addEventListener('click', e=>{ if (e.target.closest('.placement button') && document.body.classList.contains('ctl-open')) setTimeout(()=>openCtl(false), 350); });
 addEventListener('resize', fitPhone); if (window.visualViewport) visualViewport.addEventListener('resize', fitPhone);
 fitPhone(); document.fonts.ready.then(fitPhone);
 const NR='💔 Not part of the redesign';
