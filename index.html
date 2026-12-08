@@ -232,6 +232,9 @@
   .lvl-col{position:absolute;left:50%;top:calc(var(--hd) + (var(--ph,812px) - var(--hd) - 103px)/2);transform:translate(-50%,-50%);width:343px;display:flex;flex-direction:column;gap:24px;align-items:center}
   .lvl{--hd:103px;--sh:clamp(160px, calc(var(--ph,812px) - 470px), 328px)}
   .standalone .lvl{--hd:calc(env(safe-area-inset-top, 20px) + 86px)}
+  /* the header is (status bar + 30px) - 47px taller in the app: grow the hero and move its title down by that much */
+  .standalone .hero{height:calc(445px + env(safe-area-inset-top, 20px) - 17px)}
+  .standalone .h-title{top:calc(111px + env(safe-area-inset-top, 20px) - 17px)}
   /* Figma: 375×328 image box; on screens shorter than the 812px frame it scales down so nothing runs under the button */
   .stage{position:relative;width:calc(var(--sh) * 375 / 328);height:var(--sh);flex:none;overflow:hidden}
   .stage img{position:absolute;left:0;top:-7.64%;width:100%;height:114.33%;transform:scale(.2);transform-origin:50% 80%;opacity:0}
@@ -617,6 +620,8 @@ function place(el, cls, z, instant){
   el.style.zIndex = z; el.inert = !!cls;
   if (instant){ void el.offsetWidth; el.style.transition=''; }
 }
+const TOP_COLOR={home:'#ffffff', profile:'#000000', share:'#0e629b', lvl:'#66e86b'};
+function setTheme(){ document.querySelector('meta[name=theme-color]').setAttribute('content', TOP_COLOR[cur]||'#ffffff'); }
 function fitPhone(){
   const r=document.documentElement.style;
   if (!matchMedia('(max-width:500px)').matches){ ['--z','--ph'].forEach(v=>r.removeProperty(v)); openCtl(false); return; }
@@ -626,7 +631,11 @@ function fitPhone(){
   if (!probe){ probe=document.createElement('div'); probe.id='vhProbe'; probe.style.cssText='position:fixed;top:0;bottom:0;left:0;width:0;visibility:hidden;pointer-events:none'; document.body.appendChild(probe); }
   const hs=[innerHeight, document.documentElement.clientHeight, probe.getBoundingClientRect().height];
   if (window.visualViewport) hs.push(visualViewport.height);
-  const vw=document.documentElement.clientWidth, vh=Math.min(...hs.filter(h=>h>0)), z=vw/375;
+  const vw=document.documentElement.clientWidth, z=vw/375;
+  // Home Screen app (transparent status bar): the page covers the whole screen, but iOS reports the viewport
+  // short by the status bar height, which cut off the bottom CTA. Use the screen height there.
+  const app=document.documentElement.classList.contains('standalone') && screen.height>screen.width;
+  const vh = app ? Math.max(screen.height, ...hs) : Math.min(...hs.filter(h=>h>0));
   r.setProperty('--z', z); r.setProperty('--ph', (vh/z)+'px');
 }
 addEventListener('orientationchange', ()=>setTimeout(fitPhone,300)); addEventListener('pageshow', fitPhone); addEventListener('load', ()=>{ fitPhone(); setTimeout(fitPhone,500); });
@@ -660,7 +669,7 @@ function go(id){
   place(from, fwd?'off-left':'off-right', fwd?1:2);
   $('phone').scrollLeft=0;
   if (id==='lvl') playLevel(); else $('lvl').classList.remove('play');
-  cur=id; autoStep();
+  cur=id; setTheme(); autoStep();
 }
 function back(){
   // at Level 2 the Joko Club page is the teaser itself, so skip it when going back
